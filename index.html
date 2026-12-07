@@ -109,6 +109,15 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .tdl li.done .tt{color:var(--faint);text-decoration:line-through}
 .tdl .tx{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--faint);display:grid;place-items:center;padding:0}
 .tdclr{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font:600 13px var(--font-display);padding:8px 12px}
+.tdadd.nadd{align-items:flex-end}
+.tdadd textarea{flex:1;min-width:0;min-height:52px;display:block;padding:14px 16px;border-radius:16px;border:1px solid var(--hair);background:rgba(0,0,0,.28);color:var(--text);font:500 16px/1.4 var(--font-body,inherit);resize:none;overflow:hidden}
+.tdadd textarea::placeholder{color:var(--faint)}
+.tdadd textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.nl li{align-items:flex-start}
+.nl .nb{flex:1;min-width:0;padding:6px 0}
+.nl .nt{font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.nl .nd{display:block;margin-top:4px;font-size:11.5px;color:var(--faint);letter-spacing:.02em}
+.nl .tx{margin-top:2px}
 .bt-hero{padding:22px 20px;margin:20px 0 16px;display:grid;gap:14px}
 .bt-hero.done{border-color:rgba(22,236,6,.35)}
 .bt-row{display:flex;align-items:center;gap:14px}
@@ -520,6 +529,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     <nav class="dr-nav" aria-label="Bereiche">
       <button class="dr-item" type="button" data-sec="habits" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.7 2.7 5-5.4"/></svg>Habits</button>
       <button class="dr-item" type="button" data-sec="health"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 8.6c0 5.2-8.4 10.6-8.4 10.6S3.6 13.8 3.6 8.6A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8.4 1.9z"/><path d="M7 12.4h2.600l1.400-2.600 2.200 4.800 1.400-2.200H17"/></svg>Sport / Health</button>
+      <button class="dr-item" type="button" data-sec="notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.500H6z"/><path d="M14.500 3.500V7.500H18.500M9 12h6.500M9 15.500h6.500"/></svg>Notizen</button>
       <button class="dr-item" type="button" data-sec="todos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/></svg>To-Dos</button>
       <button class="dr-item" type="button" data-sec="better"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg>1 % Better</button>
     </nav>
@@ -563,11 +573,11 @@ body{overscroll-behavior:none;touch-action:manipulation}
   var todayKey=key(today);
   var oldest=addDays(today,-34);
 
-  function seed(){return {habits:[],log:{},times:{},todos:[],imported:[],better:{goals:[],days:{}}};}   /* Start ohne Beispieldaten */
+  function seed(){return {habits:[],log:{},times:{},todos:[],imported:[],better:{goals:[],days:{}},notes:[]};}   /* Start ohne Beispieldaten */
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
-      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};return s;}}
+      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];return s;}}
     }catch(e){}
     return seed();
   }
@@ -932,6 +942,16 @@ body{overscroll-behavior:none;touch-action:manipulation}
     return h;
   }
 
+  var nDraft='';
+  function nGrow(el){if(!el)return;el.style.height='auto';el.style.height=el.scrollHeight+2+'px';}
+  function notesView(){
+    var h='<form class="tdadd nadd" id="nForm" autocomplete="off"><textarea id="nIn" rows="1" maxlength="4000" placeholder="Neue Notiz" aria-label="Neue Notiz">'+esc(nDraft)+'</textarea><button type="submit" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form>';
+    if(!state.notes.length)return h+'<div class="card soon"><p>Noch keine Notizen. Schreib oben deine erste hinein.</p></div>';
+    h+='<div class="sec"><span class="label">Notizen</span><span class="r">'+state.notes.length+'</span></div><ul class="card tdl nl">'+state.notes.map(function(n){
+      return '<li><div class="nb"><div class="nt">'+esc(n.text)+'</div><span class="nd">'+esc(n.created?fmt(parse(n.created),{day:'numeric',month:'short'}):'')+'</span></div><button class="tx" type="button" data-ndel="'+n.id+'" aria-label="Löschen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
+    }).join('')+'</ul>';
+    return h;
+  }
   var bDraft='';
   function bDay(k){var d=state.better.days[k];return !!(d&&d.done);}
   function bTotal(){var n=0;Object.keys(state.better.days).forEach(function(k){if(state.better.days[k].done)n++;});return n;}
@@ -999,6 +1019,15 @@ body{overscroll-behavior:none;touch-action:manipulation}
       $('#title').textContent='To-Dos';
       $('#eyebrow').textContent=state.todos.length?(no?no+' offen':'Alles erledigt'):'Noch leer';
       view.innerHTML=todoView();
+      view.classList.remove('slide-l','slide-r');slide=null;
+      $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
+      return;
+    }
+    if(section==='notes'){
+      $('#title').textContent='Notizen';
+      $('#eyebrow').textContent=state.notes.length?state.notes.length+(state.notes.length===1?' Notiz':' Notizen'):'Noch leer';
+      view.innerHTML=notesView();
+      nGrow($('#nIn'));
       view.classList.remove('slide-l','slide-r');slide=null;
       $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
       return;
@@ -1372,7 +1401,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel]');
     if(!t)return;
     if(t.dataset.tab){tab=t.dataset.tab;editing=false;heroPrev=null;render();window.scrollTo(0,0);}
     else if(t.dataset.day){selected=t.dataset.day;render();refocus('[data-day="'+selected+'"]');}
@@ -1403,6 +1432,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     else if(t.hasAttribute('data-bdone')){var b0=state.better.days[todayKey];if(b0){b0.done=true;state.better.goals=state.better.goals.filter(function(x){return x.id!==b0.id;});save();render();}}
     else if(t.hasAttribute('data-bundo')){var b1=state.better.days[todayKey];if(b1){b1.done=false;if(b1.id&&state.better.goals.length<3&&!state.better.goals.some(function(x){return x.id===b1.id;}))state.better.goals.unshift({id:b1.id,text:b1.text});save();render();}}
     else if(t.dataset.bdel){var bid=t.dataset.bdel;state.better.goals=state.better.goals.filter(function(x){return x.id!==bid;});var b2=state.better.days[todayKey];if(b2&&!b2.done&&b2.id===bid)delete state.better.days[todayKey];save();render();}
+    else if(t.dataset.ndel){state.notes=state.notes.filter(function(x){return x.id!==t.dataset.ndel;});save();render();}
     else if(t.id==='editBtn'){editing=!editing;render();}
     else if(t.id==='brandBtn'){openDrawer();}
     else if(t.dataset.sec){
@@ -1425,7 +1455,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       paintWhen();
     }
   });
-  document.addEventListener('input',function(e){if(e.target&&e.target.id==='tdIn')tdDraft=e.target.value;if(e.target&&e.target.id==='bIn')bDraft=e.target.value;});
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='tdIn')tdDraft=e.target.value;if(e.target&&e.target.id==='bIn')bDraft=e.target.value;if(e.target&&e.target.id==='nIn'){nDraft=e.target.value;nGrow(e.target);}});
   document.addEventListener('click',function(e){var hx=e.target.closest&&e.target.closest('[data-hx]');if(hx)Health.act(hx);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pullInbox();});
   pullInbox();
@@ -1437,6 +1467,15 @@ body{overscroll-behavior:none;touch-action:manipulation}
     state.todos.unshift({id:'t'+Date.now().toString(36)+Math.floor(Math.random()*99),text:v,done:false,created:todayKey});
     tdDraft='';save();render();
     var i=$('#tdIn');if(i)i.focus({preventScroll:true});
+  });
+  document.addEventListener('submit',function(e){
+    if(!e.target||e.target.id!=='nForm')return;
+    e.preventDefault();
+    var v=$('#nIn').value.replace(/\s+$/,'');
+    if(!v.trim())return;
+    state.notes.push({id:'n'+Date.now().toString(36)+Math.floor(Math.random()*99),text:v,created:todayKey});
+    nDraft='';save();render();
+    var i=$('#nIn');if(i)i.focus({preventScroll:true});
   });
   document.addEventListener('submit',function(e){
     if(!e.target||e.target.id!=='bForm')return;
