@@ -109,6 +109,25 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .tdl li.done .tt{color:var(--faint);text-decoration:line-through}
 .tdl .tx{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--faint);display:grid;place-items:center;padding:0}
 .tdclr{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font:600 13px var(--font-display);padding:8px 12px}
+.bt-hero{padding:22px 20px;margin:20px 0 16px;display:grid;gap:14px}
+.bt-hero.done{border-color:rgba(22,236,6,.35)}
+.bt-row{display:flex;align-items:center;gap:14px}
+.bt-goal{font:600 21px/1.3 var(--font-display);overflow-wrap:anywhere;min-width:0}
+.bt-note{color:var(--muted);font-size:14.5px;line-height:1.5}
+.bt-ck{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.34);background:none;color:transparent;display:grid;place-items:center;padding:0;transition:background .15s,border-color .15s,color .15s}
+.bt-ck.on{background:var(--green);border-color:var(--green);color:#03150e}
+.bt-undo{justify-self:start;background:none;border:0;color:var(--muted);font:600 13px var(--font-display);padding:6px 0}
+.bt-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.bt-stat{padding:14px 8px;text-align:center}
+.bt-stat b{display:block;font:700 22px var(--font-display);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.bt-stat span{font-size:10.5px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.bt-pick{flex:none;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--hair);background:rgba(255,255,255,.06);color:var(--text);font:600 13px var(--font-display)}
+.bt-tag{flex:none;font:700 11px var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--teal);padding:0 6px}
+.bt-lim{color:var(--muted);font-size:13.5px;line-height:1.5;margin:0 2px 18px}
+.bt-dots{display:flex;justify-content:space-between;padding:18px 18px;margin-bottom:8px}
+.bt-dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.09)}
+.bt-dot.on{background:var(--teal)}
+.bt-dot.now{outline:2px solid rgba(255,255,255,.3);outline-offset:2px}
 .soon{padding:34px 22px;text-align:center;display:grid;gap:12px;justify-items:center;margin-top:26px}
 .soon .ci2{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--muted)}
 .soon p{color:var(--muted);font-size:14.5px;line-height:1.5}
@@ -502,6 +521,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       <button class="dr-item" type="button" data-sec="habits" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.7 2.7 5-5.4"/></svg>Habits</button>
       <button class="dr-item" type="button" data-sec="health"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 8.6c0 5.2-8.4 10.6-8.4 10.6S3.6 13.8 3.6 8.6A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8.4 1.9z"/><path d="M7 12.4h2.600l1.400-2.600 2.200 4.800 1.400-2.200H17"/></svg>Sport / Health</button>
       <button class="dr-item" type="button" data-sec="todos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/></svg>To-Dos</button>
+      <button class="dr-item" type="button" data-sec="better"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg>1 % Better</button>
     </nav>
   </aside>
 </div>
@@ -543,11 +563,11 @@ body{overscroll-behavior:none;touch-action:manipulation}
   var todayKey=key(today);
   var oldest=addDays(today,-34);
 
-  function seed(){return {habits:[],log:{},times:{},todos:[],imported:[]};}   /* Start ohne Beispieldaten */
+  function seed(){return {habits:[],log:{},times:{},todos:[],imported:[],better:{goals:[],days:{}}};}   /* Start ohne Beispieldaten */
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
-      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];return s;}}
+      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};return s;}}
     }catch(e){}
     return seed();
   }
@@ -912,6 +932,49 @@ body{overscroll-behavior:none;touch-action:manipulation}
     return h;
   }
 
+  var bDraft='';
+  function bDay(k){var d=state.better.days[k];return !!(d&&d.done);}
+  function bTotal(){var n=0;Object.keys(state.better.days).forEach(function(k){if(state.better.days[k].done)n++;});return n;}
+  function bStreak(){
+    var d=new Date(today),n=0,g=0;
+    if(!bDay(key(d)))d=addDays(d,-1);
+    while(bDay(key(d))&&g++<800){n++;d=addDays(d,-1);}
+    return n;
+  }
+  function bFactor(n){return Math.pow(1.01,n).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function betterView(){
+    var B=state.better,td=B.days[todayKey],n=bTotal(),st=bStreak(),h='';
+    var ck='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    if(td&&td.done){
+      h+='<div class="card bt-hero done"><span class="label">Heute 1 % besser</span><div class="bt-row"><span class="bt-ck on">'+ck+'</span><div class="bt-goal">'+esc(td.text)+'</div></div><div class="bt-note">Geschafft. Das war dein Schritt für heute.</div><button class="bt-undo" type="button" data-bundo>Rückgängig</button></div>';
+    }else if(td){
+      h+='<div class="card bt-hero"><span class="label">Heute 1 % besser</span><div class="bt-row"><button class="bt-ck" type="button" data-bdone role="checkbox" aria-checked="false" aria-label="Erledigt: '+esc(td.text)+'">'+ck+'</button><div class="bt-goal">'+esc(td.text)+'</div></div><button class="bt-undo" type="button" data-bunpick>Anderes Ziel wählen</button></div>';
+    }else if(B.goals.length){
+      h+='<div class="card bt-hero"><span class="label">Heute 1 % besser</span><div class="bt-note">Wähle unten ein Ziel aus deiner Liste. Das ist dein Schritt für heute.</div></div>';
+    }else{
+      h+='<div class="card bt-hero"><span class="label">Heute 1 % besser</span><div class="bt-note">Noch kein Ziel. Schreib unten bis zu 3 Ziele auf, am besten abends für den nächsten Tag. Morgens wählst du eins davon aus.</div></div>';
+    }
+    h+='<div class="bt-stats"><div class="card bt-stat"><b>'+st+'</b><span>Streak</span></div><div class="card bt-stat"><b>'+n+'</b><span>Tage</span></div><div class="card bt-stat"><b>'+bFactor(n)+'×</b><span>Faktor</span></div></div>';
+    h+='<div class="sec"><span class="label">Deine Ziele</span><span class="r">'+B.goals.length+'/3</span></div>';
+    if(B.goals.length<3){
+      h+='<form class="tdadd" id="bForm" autocomplete="off" style="margin-top:12px"><input id="bIn" type="text" maxlength="140" placeholder="Ziel eintragen, z. B. für morgen" enterkeyhint="done" aria-label="Neues Ziel" value="'+esc(bDraft)+'"><button type="submit" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form>';
+    }else{
+      h+='<p class="bt-lim">Maximal 3 Ziele. Erledige oder lösche eins, dann ist wieder ein Platz frei.</p>';
+    }
+    if(B.goals.length){
+      h+='<ul class="card tdl">'+B.goals.map(function(g){
+        var act='';
+        if(td&&!td.done&&td.id===g.id)act='<span class="bt-tag">Heute</span>';
+        else if(!td)act='<button class="bt-pick" type="button" data-bpick="'+g.id+'">Heute</button>';
+        return '<li><span class="tt">'+esc(g.text)+'</span>'+act+'<button class="tx" type="button" data-bdel="'+g.id+'" aria-label="Löschen: '+esc(g.text)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
+      }).join('')+'</ul>';
+    }
+    var dots='';
+    for(var i=13;i>=0;i--){var dd=addDays(today,-i),kk=key(dd);dots+='<span class="bt-dot'+(bDay(kk)?' on':'')+(i===0?' now':'')+'" title="'+esc(fmt(dd,{day:'numeric',month:'short'}))+'"></span>';}
+    h+='<div class="sec" style="margin-top:24px"><span class="label">Letzte 14 Tage</span></div><div class="card bt-dots" aria-hidden="true">'+dots+'</div>';
+    return h;
+  }
+
   /* ---------- Render ---------- */
   function render(){
     var sd=parse(selected),isToday=selected===todayKey,view=$('#view');
@@ -936,6 +999,15 @@ body{overscroll-behavior:none;touch-action:manipulation}
       $('#title').textContent='To-Dos';
       $('#eyebrow').textContent=state.todos.length?(no?no+' offen':'Alles erledigt'):'Noch leer';
       view.innerHTML=todoView();
+      view.classList.remove('slide-l','slide-r');slide=null;
+      $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
+      return;
+    }
+    if(section==='better'){
+      var bs=bStreak();
+      $('#title').textContent='1 % Better';
+      $('#eyebrow').textContent=bDay(todayKey)?'Heute geschafft':(bs?bs+(bs===1?' Tag':' Tage')+' in Folge':'Jeden Tag ein Schritt');
+      view.innerHTML=betterView();
       view.classList.remove('slide-l','slide-r');slide=null;
       $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
       return;
@@ -1300,7 +1372,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel]');
     if(!t)return;
     if(t.dataset.tab){tab=t.dataset.tab;editing=false;heroPrev=null;render();window.scrollTo(0,0);}
     else if(t.dataset.day){selected=t.dataset.day;render();refocus('[data-day="'+selected+'"]');}
@@ -1326,6 +1398,11 @@ body{overscroll-behavior:none;touch-action:manipulation}
     else if(t.dataset.td){var td=state.todos.filter(function(x){return x.id===t.dataset.td;})[0];if(td){td.done=!td.done;save();render();}}
     else if(t.dataset.tddel){state.todos=state.todos.filter(function(x){return x.id!==t.dataset.tddel;});save();render();}
     else if(t.hasAttribute('data-tdclr')){state.todos=state.todos.filter(function(x){return !x.done;});save();render();}
+    else if(t.dataset.bpick){var bg=state.better.goals.filter(function(x){return x.id===t.dataset.bpick;})[0];if(bg){state.better.days[todayKey]={id:bg.id,text:bg.text,done:false};save();render();}}
+    else if(t.hasAttribute('data-bunpick')){delete state.better.days[todayKey];save();render();}
+    else if(t.hasAttribute('data-bdone')){var b0=state.better.days[todayKey];if(b0){b0.done=true;state.better.goals=state.better.goals.filter(function(x){return x.id!==b0.id;});save();render();}}
+    else if(t.hasAttribute('data-bundo')){var b1=state.better.days[todayKey];if(b1){b1.done=false;if(b1.id&&state.better.goals.length<3&&!state.better.goals.some(function(x){return x.id===b1.id;}))state.better.goals.unshift({id:b1.id,text:b1.text});save();render();}}
+    else if(t.dataset.bdel){var bid=t.dataset.bdel;state.better.goals=state.better.goals.filter(function(x){return x.id!==bid;});var b2=state.better.days[todayKey];if(b2&&!b2.done&&b2.id===bid)delete state.better.days[todayKey];save();render();}
     else if(t.id==='editBtn'){editing=!editing;render();}
     else if(t.id==='brandBtn'){openDrawer();}
     else if(t.dataset.sec){
@@ -1348,7 +1425,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       paintWhen();
     }
   });
-  document.addEventListener('input',function(e){if(e.target&&e.target.id==='tdIn')tdDraft=e.target.value;});
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='tdIn')tdDraft=e.target.value;if(e.target&&e.target.id==='bIn')bDraft=e.target.value;});
   document.addEventListener('click',function(e){var hx=e.target.closest&&e.target.closest('[data-hx]');if(hx)Health.act(hx);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pullInbox();});
   pullInbox();
@@ -1360,6 +1437,15 @@ body{overscroll-behavior:none;touch-action:manipulation}
     state.todos.unshift({id:'t'+Date.now().toString(36)+Math.floor(Math.random()*99),text:v,done:false,created:todayKey});
     tdDraft='';save();render();
     var i=$('#tdIn');if(i)i.focus({preventScroll:true});
+  });
+  document.addEventListener('submit',function(e){
+    if(!e.target||e.target.id!=='bForm')return;
+    e.preventDefault();
+    var v=$('#bIn').value.trim();
+    if(!v||state.better.goals.length>=3)return;
+    state.better.goals.push({id:'b'+Date.now().toString(36)+Math.floor(Math.random()*99),text:v});
+    bDraft='';save();render();
+    var i=$('#bIn');if(i)i.focus({preventScroll:true});
   });
   $('#addForm').addEventListener('submit',function(e){
     e.preventDefault();
