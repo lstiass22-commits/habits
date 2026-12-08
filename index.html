@@ -400,15 +400,24 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .hv-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
 .hv-leg span{display:inline-flex;align-items:center;gap:6px}
 .hv-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.hv-yg{display:grid;grid-template-columns:36px repeat(7,1fr);gap:4px 5px;align-items:center}
-.hv-yg .wd{text-align:center;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
-.hv-yg .hc{aspect-ratio:auto;height:36px;border-radius:9px;font-size:12px}
-.hv-yg .hc.pad{background:none;border:0}
-.hv-yg .hc.m1{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
-.hv-yg .hc.m1.now{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),0 0 0 2px #151e23,0 0 0 3.5px var(--text)}
-.hv-yg .ml{display:grid;align-content:center;justify-items:start;line-height:1.15}
-.hv-yg .ml b{font:700 11px var(--font-display);letter-spacing:.06em;text-transform:uppercase}
-.hv-yg .ml small{font:600 10px var(--font-display);color:var(--muted)}
+.hv-ystrip{display:grid;gap:4px}
+.hv-ystrip + .hv-ystrip{margin-top:10px}
+.hv-ys{display:grid;grid-template-columns:16px repeat(27,minmax(0,1fr));gap:2px}
+.hv-scroll>*{min-width:0}
+.hv-ys.hl{align-items:end}
+.hv-ys.hc7{grid-template-rows:repeat(7,auto);grid-auto-flow:column}
+.hv-ys .ml{display:grid;justify-items:start;line-height:1.15;grid-row:1}
+.hv-ys .ml b{font:700 10px var(--font-display);letter-spacing:.05em;text-transform:uppercase}
+.hv-ys .ml small{font:600 9px var(--font-display);color:var(--muted);min-height:10px}
+.hv-ys .wdl{font:600 8px var(--font-display);color:var(--faint);display:flex;align-items:center;line-height:1}
+.hv-ys .hc{aspect-ratio:1;font-size:0;border:0;border-radius:3px;box-shadow:none}
+.hv-ys .hc.pad{background:none}
+.hv-ys .hc.miss{background:color-mix(in srgb,var(--red) 55%,transparent)}
+.hv-ys .hc.part{background:color-mix(in srgb,var(--amber) 70%,transparent)}
+.hv-ys .hc.open{background:var(--blue)}
+.hv-ys .hc.off{background:rgba(255,255,255,.05);opacity:1}
+.hv-ys .hc.fut{background:none;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.hv-ys .hc.now{box-shadow:0 0 0 1.5px var(--text)}
 
 /* Tagesfenster */
 .dsheet{position:fixed;inset:0;z-index:20}
@@ -1268,21 +1277,25 @@ body{overscroll-behavior:none;touch-action:manipulation}
   function hvLegend(h){
     return '<div class="hv-leg"><span><i style="background:var(--green)"></i>Erledigt</span><span><i style="background:var(--red);opacity:.55"></i>Nicht erledigt</span>'+(h.target>1?'<span><i style="background:var(--amber);opacity:.7"></i>Teilweise</span>':'')+'<span><i style="background:rgba(255,255,255,.1)"></i>Kein Termin</span></div>';
   }
-  /* Jahr: ein durchlaufender Kalender, Woche für Woche, links der Monat */
+  /* Jahr: ganzes Jahr auf einen Blick, zwei Streifen (Jan–Jun, Jul–Dez), eine Spalte pro Woche */
   function hvYear(h,y){
-    var jan1=new Date(y,0,1),dec31=new Date(y,11,31),d=mondayOf(jan1),out='<div class="hv-yg"><span></span>'+DAYS.map(function(x){return '<span class="wd">'+x+'</span>';}).join('')+'</div><div class="hv-yg">';
-    for(;d<=dec31;d=addDays(d,7)){
-      var lab='',i,cells='';
-      for(i=0;i<7;i++){
-        var c=addDays(d,i);
-        if(c.getFullYear()!==y){cells+='<span class="hc pad"></span>';continue;}
-        var k=key(c),st=hvState(h,k);
-        if(c.getDate()===1){var rm=hvRange(h,y,c.getMonth());lab='<span class="ml"><b>'+MON[c.getMonth()]+'</b><small>'+(rm.plan&&y*12+c.getMonth()<=today.getFullYear()*12+today.getMonth()?rm.pct+' %':'')+'</small></span>';}
-        cells+='<span class="hc '+st+(c.getDate()===1?' m1':'')+(k===todayKey?' now':'')+'" aria-label="'+fmt(c,{day:'numeric',month:'long'})+': '+({done:'erledigt',miss:'nicht erledigt',part:'teilweise',open:'noch offen',off:'kein Termin',fut:'kommt noch'})[st]+'">'+c.getDate()+'</span>';
+    var out='',curM=today.getFullYear()*12+today.getMonth();
+    [[0,5],[6,11]].forEach(function(pt){
+      var a=new Date(y,pt[0],1),z=new Date(y,pt[1]+1,0),d0=mondayOf(a),cols=Math.round((mondayOf(z)-d0)/6048e5)+1,lab='',cells='',m,w,i;
+      for(m=pt[0];m<=pt[1];m++){
+        var col=Math.round((mondayOf(new Date(y,m,1))-d0)/6048e5),st=col+2,rm=hvRange(h,y,m);
+        lab+='<span class="ml" style="grid-column:'+st+'/span '+Math.min(4,29-st)+'"><b>'+MON[m]+'</b><small>'+(rm.plan&&y*12+m<=curM?rm.pct+'%':'')+'</small></span>';
       }
-      out+=(lab||'<span class="ml"></span>')+cells;
-    }
-    return out+'</div>';
+      ['Mo','','Mi','','Fr','',''].forEach(function(t){cells+='<span class="wdl">'+t+'</span>';});
+      for(w=0;w<cols;w++)for(i=0;i<7;i++){
+        var c=addDays(d0,w*7+i);
+        if(c<a||c>z){cells+='<span class="hc pad"></span>';continue;}
+        var k=key(c),sx=hvState(h,k);
+        cells+='<span class="hc '+sx+(k===todayKey?' now':'')+'" aria-label="'+fmt(c,{day:'numeric',month:'long'})+': '+({done:'erledigt',miss:'nicht erledigt',part:'teilweise',open:'noch offen',off:'kein Termin',fut:'kommt noch'})[sx]+'"></span>';
+      }
+      out+='<div class="hv-ystrip"><div class="hv-ys hl"><span></span>'+lab+'</div><div class="hv-ys hc7">'+cells+'</div></div>';
+    });
+    return out;
   }
   function paintHv(){
     var h=hvHabit();if(!h){closeHv();return;}
@@ -1305,8 +1318,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     }
     if(!yr)h2+=hvLegend(h);
     var sc=$('#hvScroll');sc.innerHTML=h2;
-    if(yr&&HV.focus){var nw=sc.querySelector('.hc.now');if(nw)sc.scrollTop=Math.max(0,nw.offsetTop-sc.clientHeight*0.55);}
-    else if(HV.focus!==null)sc.scrollTop=0;
+    if(HV.focus!==null)sc.scrollTop=0;
     HV.focus=null;
   }
   function openHv(id){
