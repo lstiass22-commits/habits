@@ -375,7 +375,7 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 #hv .sheet-body{display:flex;flex-direction:column;gap:0;max-height:92vh;max-height:92dvh;padding-bottom:0;overflow:hidden}
 #hv .sgrab{flex:none;padding-bottom:10px}
 #hv .sgrab p{margin:-6px 0 0;font-size:12.5px;color:var(--muted)}
-.hv-scroll{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:14px;align-content:start;padding:2px 0 calc(28px + env(safe-area-inset-bottom,0px))}
+.hv-scroll{position:relative;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:14px;align-content:start;padding:2px 0 calc(28px + env(safe-area-inset-bottom,0px))}
 #hv .seg{margin-top:0}
 .hv-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
 .hv-nav b{text-align:center;font:700 17px var(--font-display);text-transform:uppercase;letter-spacing:.05em}
@@ -400,21 +400,15 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .hv-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
 .hv-leg span{display:inline-flex;align-items:center;gap:6px}
 .hv-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.hv-year{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px}
-.hv-mm{align-content:start;appearance:none;background:rgba(255,255,255,.035);border:1px solid var(--hair);border-radius:14px;padding:9px 9px 10px;text-align:left;color:var(--text);display:grid;gap:7px}
-.hv-mm:active{transform:scale(.97)}
-.hv-mm:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.hv-mm .mh{display:flex;justify-content:space-between;align-items:baseline;font:700 12px var(--font-display);letter-spacing:.06em;text-transform:uppercase}
-.hv-mm .mh small{font:600 11px var(--font-display);color:var(--muted);letter-spacing:.02em}
-.hv-mm .mg{align-content:start;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.hv-mm .hc{border-radius:2.5px;font-size:0;border:0;box-shadow:none}
-.hv-mm .hc.miss{background:color-mix(in srgb,var(--red) 55%,transparent)}
-.hv-mm .hc.part{background:color-mix(in srgb,var(--amber) 70%,transparent)}
-.hv-mm .hc.open{background:var(--blue)}
-.hv-mm .hc.off{background:rgba(255,255,255,.04);opacity:1}
-.hv-mm .hc.fut{background:none;border:0}
-.hv-mm .hc.pad{background:none}
-.hv-mm.cur{border-color:rgba(255,255,255,.28)}
+.hv-yg{display:grid;grid-template-columns:36px repeat(7,1fr);gap:4px 5px;align-items:center}
+.hv-yg .wd{text-align:center;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.hv-yg .hc{aspect-ratio:auto;height:36px;border-radius:9px;font-size:12px}
+.hv-yg .hc.pad{background:none;border:0}
+.hv-yg .hc.m1{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.hv-yg .hc.m1.now{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6),0 0 0 2px #151e23,0 0 0 3.5px var(--text)}
+.hv-yg .ml{display:grid;align-content:center;justify-items:start;line-height:1.15}
+.hv-yg .ml b{font:700 11px var(--font-display);letter-spacing:.06em;text-transform:uppercase}
+.hv-yg .ml small{font:600 10px var(--font-display);color:var(--muted)}
 
 /* Tagesfenster */
 .dsheet{position:fixed;inset:0;z-index:20}
@@ -1236,7 +1230,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Habit-Verlauf: Monat und Jahr als Popup ---------- */
   var MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
-  var HV={id:null,mode:'m',y:0,m:0};
+  var HV={id:null,mode:'m',y:0,m:0,focus:undefined};
   function hvHabit(){return state.habits.filter(function(h){return h.id===HV.id;})[0];}
   function hvMin(h){
     var mk=h.created||null;
@@ -1271,6 +1265,25 @@ body{overscroll-behavior:none;touch-action:manipulation}
     }
     return out;
   }
+  function hvLegend(h){
+    return '<div class="hv-leg"><span><i style="background:var(--green)"></i>Erledigt</span><span><i style="background:var(--red);opacity:.55"></i>Nicht erledigt</span>'+(h.target>1?'<span><i style="background:var(--amber);opacity:.7"></i>Teilweise</span>':'')+'<span><i style="background:rgba(255,255,255,.1)"></i>Kein Termin</span></div>';
+  }
+  /* Jahr: ein durchlaufender Kalender, Woche für Woche, links der Monat */
+  function hvYear(h,y){
+    var jan1=new Date(y,0,1),dec31=new Date(y,11,31),d=mondayOf(jan1),out='<div class="hv-yg"><span></span>'+DAYS.map(function(x){return '<span class="wd">'+x+'</span>';}).join('')+'</div><div class="hv-yg">';
+    for(;d<=dec31;d=addDays(d,7)){
+      var lab='',i,cells='';
+      for(i=0;i<7;i++){
+        var c=addDays(d,i);
+        if(c.getFullYear()!==y){cells+='<span class="hc pad"></span>';continue;}
+        var k=key(c),st=hvState(h,k);
+        if(c.getDate()===1){var rm=hvRange(h,y,c.getMonth());lab='<span class="ml"><b>'+MON[c.getMonth()]+'</b><small>'+(rm.plan&&y*12+c.getMonth()<=today.getFullYear()*12+today.getMonth()?rm.pct+' %':'')+'</small></span>';}
+        cells+='<span class="hc '+st+(c.getDate()===1?' m1':'')+(k===todayKey?' now':'')+'" aria-label="'+fmt(c,{day:'numeric',month:'long'})+': '+({done:'erledigt',miss:'nicht erledigt',part:'teilweise',open:'noch offen',off:'kein Termin',fut:'kommt noch'})[st]+'">'+c.getDate()+'</span>';
+      }
+      out+=(lab||'<span class="ml"></span>')+cells;
+    }
+    return out+'</div>';
+  }
   function paintHv(){
     var h=hvHabit();if(!h){closeHv();return;}
     var mn=hvMin(h),cur=today.getFullYear()*12+today.getMonth(),yr=HV.mode==='y',h2='';
@@ -1288,18 +1301,16 @@ body{overscroll-behavior:none;touch-action:manipulation}
     if(!yr){
       h2+='<div class="hv-cal">'+DAYS.map(function(x){return '<span class="wd">'+x+'</span>';}).join('')+hvCells(h,HV.y,HV.m,false)+'</div>';
     }else{
-      h2+='<div class="hv-year">';
-      for(var m=0;m<12;m++){
-        var rm=hvRange(h,HV.y,m),isCur=HV.y===today.getFullYear()&&m===today.getMonth(),future=HV.y*12+m>cur;
-        h2+='<button type="button" class="hv-mm'+(isCur?' cur':'')+'" data-hvmon="'+m+'" aria-label="'+fmt(new Date(HV.y,m,1),{month:'long'})+': '+(rm.plan?rm.pct+' Prozent':'keine Daten')+'"><span class="mh">'+MON[m]+'<small>'+(rm.plan&&!future?rm.pct+' %':'')+'</small></span><span class="mg">'+hvCells(h,HV.y,m,true)+'</span></button>';
-      }
-      h2+='</div><p class="dnote" style="margin:0 4px">Monat antippen für die Tagesansicht.</p>';
+      h2+=hvLegend(h)+hvYear(h,HV.y);
     }
-    h2+='<div class="hv-leg"><span><i style="background:var(--green)"></i>Erledigt</span><span><i style="background:var(--red);opacity:.55"></i>Nicht erledigt</span>'+(h.target>1?'<span><i style="background:var(--amber);opacity:.7"></i>Teilweise</span>':'')+'<span><i style="background:rgba(255,255,255,.1)"></i>Kein Termin</span></div>';
-    $('#hvScroll').innerHTML=h2;
+    if(!yr)h2+=hvLegend(h);
+    var sc=$('#hvScroll');sc.innerHTML=h2;
+    if(yr&&HV.focus){var nw=sc.querySelector('.hc.now');if(nw)sc.scrollTop=Math.max(0,nw.offsetTop-sc.clientHeight*0.55);}
+    else if(HV.focus!==null)sc.scrollTop=0;
+    HV.focus=null;
   }
   function openHv(id){
-    HV.id=id;HV.mode='m';HV.y=today.getFullYear();HV.m=today.getMonth();
+    HV.id=id;HV.mode='m';HV.y=today.getFullYear();HV.m=today.getMonth();HV.focus=false;
     paintHv();hvReset();
     $('#hv').hidden=false;$('#hvScroll').scrollTop=0;
   }
@@ -1622,13 +1633,12 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-hvmon]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav]');
     if(!t)return;
     if(t.dataset.hv){openHv(t.dataset.hv);return;}
     if(t.hasAttribute('data-hvclose')){closeHv();return;}
-    if(t.dataset.hvm){HV.mode=t.dataset.hvm;if(HV.mode==='y'&&HV.y>today.getFullYear())HV.y=today.getFullYear();paintHv();return;}
+    if(t.dataset.hvm){HV.mode=t.dataset.hvm;if(HV.mode==='y'&&HV.y>today.getFullYear())HV.y=today.getFullYear();HV.focus=HV.mode==='y'&&HV.y===today.getFullYear();paintHv();return;}
     if(t.dataset.hvnav){hvStep(parseInt(t.dataset.hvnav,10));return;}
-    if(t.dataset.hvmon){HV.m=parseInt(t.dataset.hvmon,10);HV.mode='m';paintHv();return;}
     if(t.dataset.tab){tab=t.dataset.tab;editing=false;heroPrev=null;render();window.scrollTo(0,0);}
     else if(t.dataset.day){selected=t.dataset.day;render();refocus('[data-day="'+selected+'"]');}
     else if(t.hasAttribute('data-today')){selected=todayKey;slide='l';render();}
