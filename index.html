@@ -466,6 +466,34 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .kmins button:active{transform:scale(.96)}
 .kmins button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#03150e}
 
+.kss[aria-checked="false"] .ci{background:rgba(255,255,255,.06);color:var(--muted)}
+.kss[aria-checked="true"] .ci{background:var(--teal);color:#03150e}
+.krss{border-color:rgba(0,241,159,.35)}
+.sstag{font:700 10.5px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.sstag small{margin-left:8px;color:var(--muted);letter-spacing:.06em;font-weight:600}
+.ssr{display:grid;gap:11px}
+.ssr + .ssr{padding-top:13px;border-top:1px dashed rgba(255,255,255,.12)}
+.ssl{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:6px;background:rgba(0,241,159,.16);color:var(--teal);font:700 11px var(--font-display);font-style:normal;vertical-align:1px}
+
+#kh .sheet-body{display:flex;flex-direction:column;gap:0;max-height:92vh;max-height:92dvh;padding-bottom:0;overflow:hidden}
+#kh .sgrab{flex:none;padding-bottom:10px}
+#kh .sgrab p{margin:-6px 0 0;font-size:12.5px;color:var(--muted)}
+.khi{padding:14px 16px 12px;display:grid;gap:9px}
+.khi .hd{display:flex;align-items:flex-start;gap:10px}
+.khi .hd .kt{flex:1;min-width:0}
+.khi .hd b{display:block;font:700 16px/1.2 var(--font-display);text-transform:uppercase;letter-spacing:.03em}
+.khi .hd small{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
+.khi .tx{flex:none;background:none;border:0;color:var(--muted);padding:6px;margin:-4px -6px 0 0}
+.khl{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text)}
+.khl span{min-width:0}
+.khl em{flex:none;font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.khl.part em{color:var(--amber)}
+.khl.zero{opacity:.45}
+.khtag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:rgba(0,241,159,.16);color:var(--teal);font:700 9.5px var(--font-display);letter-spacing:.1em;text-transform:uppercase;vertical-align:1px}
+.ksaveas{width:100%;padding:14px;border-radius:999px;border:1px solid var(--teal);background:rgba(0,241,159,.1);color:var(--teal);font-size:14px;font-weight:700;letter-spacing:.02em}
+.ksaveas:active{transform:scale(.98)}
+.kshint{margin:0 4px;font-size:12.5px;color:var(--faint);line-height:1.45}
+
 /* Tagesfenster */
 .dsheet{position:fixed;inset:0;z-index:20}
 .dsheet[hidden]{display:none}
@@ -630,6 +658,14 @@ body{overscroll-behavior:none;touch-action:manipulation}
   <div class="sheet-body" id="krBody" role="dialog" aria-modal="true" aria-labelledby="krTitle">
     <div class="sgrab" id="krGrab"><span class="sbar"></span><h2 id="krTitle"></h2><p id="krSub"></p></div>
     <div class="kr-scroll" id="krScroll"></div>
+  </div>
+</div>
+
+<div class="sheet" id="kh" hidden>
+  <div class="sheet-bg" data-khclose></div>
+  <div class="sheet-body" id="khBody" role="dialog" aria-modal="true" aria-labelledby="khTitle">
+    <div class="sgrab" id="khGrab"><span class="sbar"></span><h2 id="khTitle">Historie</h2><p id="khSub"></p></div>
+    <div class="kr-scroll" id="khScroll"></div>
   </div>
 </div>
 
@@ -1505,9 +1541,60 @@ body{overscroll-behavior:none;touch-action:manipulation}
   })();
 
   /* ---------- Krafttraining: Übersicht und Trainings-Popup ---------- */
-  var KR={id:null,edit:false};
+  var KR={id:null,edit:false,snap:null};
   function krDay(){return state.kraft.days.concat(state.kraft.compact).filter(function(d){return d.id===KR.id;})[0];}
-  function krMin(d){var n=0,extra=0;d.ex.forEach(function(x){var m=/(\d+)\s*Min/i.exec(x.reps||'');if(m)extra+=parseInt(m[1],10)*x.sets;else n+=x.sets;});return {main:Math.round(n*1.5+3),extra:extra};}
+  /* Supersätze: Paare aus gegenüberliegenden Muskeln (Drücken↔Ziehen, Quadrizeps↔Beinrückseite, Bizeps↔Trizeps) */
+  var KCATS=[[/trizeps/i,'triceps'],[/bizeps|curl/i,'biceps'],[/seitheb/i,'delt'],[/schulterdr|überkopf.?press/i,'push'],[/liegest|brustpress|bankdr|push.?up/i,'push'],[/ruder|pull.?apart|klimmz|zug/i,'pull'],[/bulgar|goblet|kniebeuge|ausfall|squat|lunge/i,'quad'],[/kreuzheb|glute|bridge|hüftheb|rdl/i,'post'],[/wade/i,'calf'],[/seitliche schritte|band.*schritt/i,'abd']];
+  var KANT={push:'pull',pull:'push',biceps:'triceps',triceps:'biceps',quad:'post',post:'quad'};
+  var KREG={push:'u',pull:'u',biceps:'u',triceps:'u',delt:'u',quad:'l',post:'l',calf:'l',abd:'l'};
+  var KBAD=['push+delt','push+triceps','pull+biceps','post+abd','delt+triceps'];
+  function krCat(x){
+    if(/\d+\s*Min/i.test(x.reps||''))return null;   /* Video / Yoga: nie im Superset */
+    for(var i=0;i<KCATS.length;i++)if(KCATS[i][0].test(x.name||''))return KCATS[i][1];
+    return null;
+  }
+  function krOk(a,b,tier){
+    if(!a||!b||a===b)return false;
+    if(tier===1)return KANT[a]===b;
+    if(KBAD.indexOf(a+'+'+b)>-1||KBAD.indexOf(b+'+'+a)>-1)return false;
+    if(tier===2)return KREG[a]!==KREG[b];
+    return true;
+  }
+  function krGroups(d){
+    var ex=d.ex,used={},pair={},i,j,t;
+    for(t=1;t<=3;t++)for(i=0;i<ex.length;i++){
+      if(used[i])continue;
+      for(j=i+1;j<ex.length;j++){
+        if(used[j])continue;
+        if(krOk(krCat(ex[i]),krCat(ex[j]),t)){used[i]=used[j]=1;pair[i]=j;break;}
+      }
+    }
+    var out=[],seen={};
+    for(i=0;i<ex.length;i++){
+      if(seen[i])continue;
+      if(pair[i]!==undefined){seen[i]=seen[pair[i]]=1;out.push({a:ex[i],b:ex[pair[i]]});}
+      else{
+        var partner=null;for(var k in pair)if(pair[k]===i)partner=k;
+        if(partner!==null)continue;   /* wird beim Partner gezeigt */
+        seen[i]=1;out.push({a:ex[i],b:null});
+      }
+    }
+    return out;
+  }
+  function krMin(d){
+    var n=0,extra=0,ss=state.kraft.ss;
+    if(ss){
+      krGroups(d).forEach(function(g){
+        if(/\d+\s*Min/i.test(g.a.reps||'')){var m=/(\d+)\s*Min/i.exec(g.a.reps);extra+=parseInt(m[1],10)*g.a.sets;return;}
+        if(!g.b){n+=g.a.sets*1.5;return;}
+        var lo=Math.min(g.a.sets,g.b.sets),hi=Math.max(g.a.sets,g.b.sets);
+        n+=lo*2.25+(hi-lo)*1.5;
+      });
+      return {main:Math.round(n+3),extra:extra};
+    }
+    d.ex.forEach(function(x){var m=/(\d+)\s*Min/i.exec(x.reps||'');if(m)extra+=parseInt(m[1],10)*x.sets;else n+=x.sets*1.5;});
+    return {main:Math.round(n+3),extra:extra};
+  }
   function krMinTxt(d){var t=krMin(d);return 'ca. '+t.main+' Min'+(t.extra?' + '+t.extra+' Min Video':'');}
   function krWeek(){var m=key(mondayOf(today)),n=0;state.kraft.sessions.forEach(function(x){if(x.date>=m)n++;});return n;}
   function krLast(id){var r=null;state.kraft.sessions.forEach(function(x){if(x.day===id&&(!r||x.date>=r.date))r=x;});return r;}
@@ -1538,14 +1625,8 @@ body{overscroll-behavior:none;touch-action:manipulation}
       }else h+='<div class="card soon"><p>Noch kein Trainingstag. Leg unten deinen ersten an.</p></div>';
       h+='<button type="button" class="add" data-kaddday>+ Neuer Trainingstag</button>';
     }
-    var ss=K.sessions.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,8);
-    if(ss.length){
-      h+='<div class="sec" style="margin-top:28px"><span class="label">Letzte Einheiten</span><span class="r">'+K.sessions.length+' gesamt</span></div><ul class="card group" style="list-style:none">';
-      ss.forEach(function(x){
-        h+='<li class="krs"><span class="kt"><b>'+esc(x.name||'Training')+'</b><small>'+fmt(parse(x.date),{weekday:'short',day:'numeric',month:'short'})+' · '+x.done+' von '+x.plan+' Sätzen</small></span><button class="tx" type="button" data-ksdel="'+esc(x.id)+'" aria-label="Einheit löschen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
-      });
-      h+='</ul>';
-    }
+    var last=K.sessions.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;})[0];
+    h+='<button type="button" class="card krd" style="margin-top:24px" data-khopen><span class="kt"><b>Historie</b><small>'+(K.sessions.length?K.sessions.length+(K.sessions.length===1?' Einheit':' Einheiten')+' · zuletzt '+fmt(parse(last.date),{day:'numeric',month:'short'})+' ('+esc(last.name||'Training')+')':'Noch keine Einheit abgeschlossen')+'</small></span>'+CHEV+'</button>';
     return h;
   }
   function krPaint(){
@@ -1555,12 +1636,26 @@ body{overscroll-behavior:none;touch-action:manipulation}
     $('#krSub').textContent=d.ex.length+(d.ex.length===1?' Übung':' Übungen')+' · '+plan+' Sätze · '+krMinTxt(d);
     var h='<div class="seg" role="group" aria-label="Modus"><button type="button" data-kmode="t" aria-pressed="'+!KR.edit+'">Training</button><button type="button" data-kmode="e" aria-pressed="'+KR.edit+'">Bearbeiten</button></div>';
     if(!KR.edit){
-      var cur=krCur(),done=0;
-      d.ex.forEach(function(x){
+      var cur=krCur(),done=0,ssOn=!!state.kraft.ss;
+      h+='<button type="button" class="when kss" role="switch" aria-checked="'+ssOn+'" data-kss><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><span class="wt">Supersätze<small>'+(ssOn?'Zwei Übungen im Wechsel, dann Pause':'Aus: eine Übung nach der anderen')+'</small></span><span class="sw" aria-hidden="true"></span></button>';
+      if(ssOn)h+='<p class="dnote" style="margin:-4px 4px 0">Im Wechsel: Satz 1 von A, direkt Satz 1 von B, dann 45–60 Sek. Pause. Gepaart werden gegenüberliegende Muskeln (z. B. Drücken ↔ Ziehen). Laut Meta-Analyse (2025) bringt das gleiche Kraft- und Muskelgewinne in kürzerer Zeit.</p>';
+      function chipsFor(x){
         var n=Math.min(cur.sets[x.id]||0,x.sets),chips='',i;done+=n;
         for(i=0;i<x.sets;i++)chips+='<button type="button" class="kset'+(i<n?' on':'')+'" data-kset="'+esc(x.id)+'" data-i="'+i+'" aria-pressed="'+(i<n)+'" aria-label="Satz '+(i+1)+'">'+(i+1)+'</button>';
-        h+='<div class="card krex"><div class="t"><b>'+esc(x.name)+'</b><span>'+x.sets+' × '+esc(x.reps||'–')+(x.load?' · '+esc(x.load):'')+'</span></div>'+(x.note?'<div class="nt">'+esc(x.note)+'</div>':'')+'<div class="ksets">'+chips+'</div></div>';
-      });
+        return chips;
+      }
+      function exBody(x,tag){
+        return '<div class="t"><b>'+(tag?'<i class="ssl">'+tag+'</i>':'')+esc(x.name)+'</b><span>'+x.sets+' × '+esc(x.reps||'–')+(x.load?' · '+esc(x.load):'')+'</span></div>'+(x.note?'<div class="nt">'+esc(x.note)+'</div>':'')+'<div class="ksets">'+chipsFor(x)+'</div>';
+      }
+      if(ssOn){
+        var gi=0;
+        krGroups(d).forEach(function(g){
+          if(g.b){gi++;h+='<div class="card krex krss"><div class="sstag">Superset '+gi+'<small>im Wechsel</small></div><div class="ssr">'+exBody(g.a,'A')+'</div><div class="ssr">'+exBody(g.b,'B')+'</div></div>';}
+          else h+='<div class="card krex">'+exBody(g.a,'')+'</div>';
+        });
+      }else{
+        d.ex.forEach(function(x){h+='<div class="card krex">'+exBody(x,'')+'</div>';});
+      }
       if(!d.ex.length)h+='<div class="card soon" style="margin-top:6px"><p>Noch keine Übungen. Wechsel auf „Bearbeiten“ und füg welche hinzu.</p></div>';
       h+='<div class="kprog">'+done+' von '+plan+' Sätzen</div><button type="button" class="kfin" data-kfin'+(done?'':' disabled')+'>Einheit abschließen</button>';
     }else{
@@ -1573,13 +1668,13 @@ body{overscroll-behavior:none;touch-action:manipulation}
           +'<div><label class="label">Notiz</label><input type="text" maxlength="80" data-kf="note" data-ke="'+esc(x.id)+'" value="'+esc(x.note||'')+'" autocomplete="off"></div>'
           +'<div class="xrow"><button type="button" class="xdel" data-kdelex="'+esc(x.id)+'">Übung löschen</button></div></div>';
       });
-      h+='<button type="button" class="add" style="margin-top:0" data-kaddex>+ Übung hinzufügen</button>'+(state.kraft.days.some(function(x){return x.id===KR.id;})?'<button type="button" class="kdelday" data-kdelday>Trainingstag löschen</button>':'');
+      h+='<button type="button" class="add" style="margin-top:0" data-kaddex>+ Übung hinzufügen</button><p class="kshint">Änderungen gelten sofort für dieses Workout. Willst du das alte behalten, gib oben einen neuen Namen ein und speichere es als zweites Workout.</p><button type="button" class="ksaveas" data-ksaveas>Als neues Workout speichern</button>'+(state.kraft.days.some(function(x){return x.id===KR.id;})?'<button type="button" class="kdelday" data-kdelday>Trainingstag löschen</button>':'');
     }
     var sc=$('#krScroll'),top=sc.scrollTop;sc.innerHTML=h;sc.scrollTop=top;
   }
-  function openKr(id){KR.id=id;KR.edit=false;krPaint();krReset();$('#kr').hidden=false;$('#krScroll').scrollTop=0;}
+  function openKr(id){KR.id=id;KR.edit=false;KR.snap=null;krPaint();krReset();$('#kr').hidden=false;$('#krScroll').scrollTop=0;}
   function krReset(){var b=$('#krBody'),g=$('#kr .sheet-bg');b.classList.remove('dragging');b.style.transform='';b.style.transition='';g.style.opacity='';g.style.transition='';}
-  function closeKr(){krReset();$('#kr').hidden=true;KR.id=null;KR.edit=false;save();render();}
+  function closeKr(){krReset();$('#kr').hidden=true;KR.id=null;KR.edit=false;KR.snap=null;save();render();}
   (function(){
     var g=$('#krGrab'),body=$('#krBody'),bg=$('#kr .sheet-bg'),S=null;
     g.addEventListener('pointerdown',function(e){
@@ -1622,6 +1717,56 @@ body{overscroll-behavior:none;touch-action:manipulation}
     }
     save();
   });
+
+  /* ---------- Krafttraining: Historie ---------- */
+  function khPaint(){
+    var ss=state.kraft.sessions.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1);}),h='';
+    $('#khSub').textContent=ss.length?ss.length+(ss.length===1?' Einheit':' Einheiten')+' gesamt':'';
+    if(!ss.length)h='<div class="card soon" style="margin-top:6px"><p>Noch keine Einheit. Nach „Einheit abschließen“ erscheint sie hier.</p></div>';
+    ss.forEach(function(x){
+      var lines='';
+      (x.ex||[]).forEach(function(e){
+        lines+='<div class="khl'+(e.s===0?' zero':(e.s<e.p?' part':''))+'"><span>'+esc(e.n)+'</span><em>'+e.s+'/'+e.p+' · '+esc(e.r||'–')+(e.l?' · '+esc(e.l):'')+'</em></div>';
+      });
+      h+='<div class="card khi"><div class="hd"><span class="kt"><b>'+esc(x.name||'Training')+(x.ss?'<span class="khtag">Superset</span>':'')+'</b><small>'+fmt(parse(x.date),{weekday:'long',day:'numeric',month:'long'})+' · '+x.done+' von '+x.plan+' Sätzen</small></span><button class="tx" type="button" data-ksdel="'+esc(x.id)+'" aria-label="Einheit löschen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+lines+'</div>';
+    });
+    $('#khScroll').innerHTML=h;
+  }
+  function khReset(){var b=$('#khBody'),g=$('#kh .sheet-bg');b.classList.remove('dragging');b.style.transform='';b.style.transition='';g.style.opacity='';g.style.transition='';}
+  function openKh(){khPaint();khReset();$('#kh').hidden=false;$('#khScroll').scrollTop=0;}
+  function closeKh(){khReset();$('#kh').hidden=true;render();}
+  (function(){
+    var g=$('#khGrab'),body=$('#khBody'),bg=$('#kh .sheet-bg'),S=null;
+    g.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      S={id:e.pointerId,y0:e.clientY,dy:0,ly:e.clientY,lt:performance.now(),v:0,moved:false};
+      try{g.setPointerCapture(e.pointerId);}catch(x){}
+    });
+    g.addEventListener('pointermove',function(e){
+      if(!S||e.pointerId!==S.id)return;
+      var dy=e.clientY-S.y0;
+      if(!S.moved){if(Math.abs(dy)<4)return;S.moved=true;body.classList.add('dragging');}
+      var now=performance.now(),dt=Math.max(1,now-S.lt);
+      S.v=0.8*S.v+0.2*((e.clientY-S.ly)/dt);S.ly=e.clientY;S.lt=now;
+      S.dy=dy>0?dy:dy*0.2;
+      body.style.transform='translateY('+S.dy+'px)';
+      bg.style.opacity=String(Math.max(0.15,1-Math.max(0,S.dy)/(body.offsetHeight*1.1)));
+    });
+    function end(e){
+      if(!S||e.pointerId!==S.id)return;
+      var st=S;S=null;
+      if(!st.moved)return;
+      var h=body.offsetHeight,close=st.dy>h*0.32||(st.v>0.55&&st.dy>30);
+      body.classList.remove('dragging');
+      if(close){
+        body.style.transition='transform .3s cubic-bezier(.4,0,.2,1)';bg.style.transition='opacity .3s';
+        body.style.transform='translateY('+(h+40)+'px)';bg.style.opacity='0';
+        setTimeout(closeKh,300);
+      }else{body.style.transform='';bg.style.opacity='';setTimeout(khReset,420);}
+    }
+    g.addEventListener('pointerup',end);
+    g.addEventListener('pointercancel',end);
+  })();
 
   /* Menü von links */
   var DR={drag:null,t:0};
@@ -1671,7 +1816,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   var EDGE_W=32;
   (function(){
     var pn=$('#drpanel'),bg=$('#drbg'),d=$('#drawer'),E=null;
-    function blocked(){return D.open||Health.open()||!$('#sheet').hidden||!$('#hv').hidden||!$('#kr').hidden||!d.hidden||RO.drag;}
+    function blocked(){return D.open||Health.open()||!$('#sheet').hidden||!$('#hv').hidden||!$('#kr').hidden||!$('#kh').hidden||!d.hidden||RO.drag;}
     document.addEventListener('touchstart',function(e){
       E=null;
       if(e.touches.length!==1||blocked())return;
@@ -1895,27 +2040,42 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas]');
     if(!t)return;
+    if(t.hasAttribute('data-khopen')){openKh();return;}
+    if(t.hasAttribute('data-khclose')){closeKh();return;}
+    if(t.hasAttribute('data-ksaveas')){
+      var sd=krDay();if(!sd||!KR.snap)return;
+      var cp=JSON.parse(JSON.stringify(sd));
+      cp.id=kid();delete cp.min;cp.ex.forEach(function(x){x.id=kid();});
+      cp.name=(cp.name||'').trim()||'Neues Workout';
+      if(cp.name===KR.snap.name)cp.name+=' (neu)';
+      sd.name=KR.snap.name;sd.ex=JSON.parse(JSON.stringify(KR.snap.ex));   /* das Original bleibt, wie es war */
+      state.kraft.days.push(cp);state.kraft.mode='split';
+      if(state.kraft.cur&&state.kraft.cur.day===sd.id)state.kraft.cur=null;
+      save();KR.snap=null;closeKr();
+      return;
+    }
+    if(t.hasAttribute('data-kss')){state.kraft.ss=!state.kraft.ss;save();krPaint();return;}
     if(t.dataset.kview){state.kraft.mode=t.dataset.kview;save();render();return;}
     if(t.dataset.kmin){state.kraft.min=parseInt(t.dataset.kmin,10);save();render();return;}
     if(t.dataset.kd){openKr(t.dataset.kd);return;}
     if(t.hasAttribute('data-krclose')){closeKr();return;}
-    if(t.dataset.kmode){KR.edit=t.dataset.kmode==='e';krPaint();return;}
+    if(t.dataset.kmode){KR.edit=t.dataset.kmode==='e';var ed=krDay();KR.snap=(KR.edit&&ed)?JSON.parse(JSON.stringify(ed)):null;krPaint();return;}
     if(t.dataset.kset){var kc=krCur(),ki=parseInt(t.dataset.i,10),kn=kc.sets[t.dataset.kset]||0;kc.sets[t.dataset.kset]=ki<kn?ki:ki+1;save();krPaint();return;}
     if(t.hasAttribute('data-kfin')){
       var kd=krDay(),kc2=krCur(),kdone=0,kplan=0;
       if(!kd)return;
       kd.ex.forEach(function(x){kplan+=x.sets;kdone+=Math.min(kc2.sets[x.id]||0,x.sets);});
       if(!kdone)return;
-      state.kraft.sessions.push({id:kid(),date:todayKey,day:kd.id,name:(kd.name||'Training')+(kd.min?' · '+kd.min+' Min':''),done:kdone,plan:kplan});
+      state.kraft.sessions.push({id:kid(),date:todayKey,day:kd.id,name:(kd.name||'Training')+(kd.min?' · '+kd.min+' Min':''),done:kdone,plan:kplan,ss:!!state.kraft.ss,ex:kd.ex.map(function(x){return {n:x.name,s:Math.min(kc2.sets[x.id]||0,x.sets),p:x.sets,r:x.reps,l:x.load};})});
       state.kraft.cur=null;closeKr();return;
     }
     if(t.hasAttribute('data-kaddex')){var ka=krDay();if(ka){ka.ex.push({id:kid(),name:'',sets:3,reps:'12',load:'5 kg',note:''});save();krPaint();var ins=$('#krScroll').querySelectorAll('[data-kf="name"]');if(ins.length)ins[ins.length-1].focus();}return;}
     if(t.dataset.kdelex){var kb=krDay();if(kb){kb.ex=kb.ex.filter(function(x){return x.id!==t.dataset.kdelex;});save();krPaint();}return;}
-    if(t.hasAttribute('data-kaddday')){var nd={id:kid(),name:'Neuer Tag',ex:[]};state.kraft.days.push(nd);save();render();KR.id=nd.id;KR.edit=true;krPaint();krReset();$('#kr').hidden=false;$('#krScroll').scrollTop=0;return;}
+    if(t.hasAttribute('data-kaddday')){var nd={id:kid(),name:'Neuer Tag',ex:[]};state.kraft.days.push(nd);save();render();KR.id=nd.id;KR.edit=true;KR.snap=JSON.parse(JSON.stringify(nd));krPaint();krReset();$('#kr').hidden=false;$('#krScroll').scrollTop=0;return;}
     if(t.hasAttribute('data-kdelday')){state.kraft.days=state.kraft.days.filter(function(x){return x.id!==KR.id;});if(state.kraft.cur&&state.kraft.cur.day===KR.id)state.kraft.cur=null;save();closeKr();return;}
-    if(t.dataset.ksdel){state.kraft.sessions=state.kraft.sessions.filter(function(x){return x.id!==t.dataset.ksdel;});save();render();return;}
+    if(t.dataset.ksdel){state.kraft.sessions=state.kraft.sessions.filter(function(x){return x.id!==t.dataset.ksdel;});save();if(!$('#kh').hidden)khPaint();render();return;}
     if(t.dataset.hv){openHv(t.dataset.hv);return;}
     if(t.hasAttribute('data-hvclose')){closeHv();return;}
     if(t.dataset.hvm){HV.mode=t.dataset.hvm;if(HV.mode==='y'&&HV.y>today.getFullYear())HV.y=today.getFullYear();HV.focus=HV.mode==='y'&&HV.y===today.getFullYear();paintHv();return;}
@@ -2022,6 +2182,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   });
   document.addEventListener('keydown',function(e){
     if(!$('#hv').hidden){if(e.key==='Escape')closeHv();return;}
+    if(!$('#kh').hidden){if(e.key==='Escape')closeKh();return;}
     if(!$('#kr').hidden){if(e.key==='Escape')closeKr();return;}
     var hr=e.target.closest&&e.target.closest('[data-hv]');
     if(hr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openHv(hr.dataset.hv);return;}
@@ -2221,7 +2382,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   }
   document.addEventListener('touchstart',function(e){
     P.on=false;
-    if(P.busy||D.open||Health.open()||!$('#sheet').hidden||!$('#hv').hidden||!$('#kr').hidden||!$('#drawer').hidden||e.touches.length!==1)return;
+    if(P.busy||D.open||Health.open()||!$('#sheet').hidden||!$('#hv').hidden||!$('#kr').hidden||!$('#kh').hidden||!$('#drawer').hidden||e.touches.length!==1)return;
     if((window.scrollY||document.documentElement.scrollTop)>0)return;
     P.on=true;P.act=false;P.y0=e.touches[0].clientY;P.x0=e.touches[0].clientX;
   },{passive:true});
