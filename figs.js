@@ -103,6 +103,7 @@
     chest: { s: 1, A: { hip: [62, 84], t: -90, hdir: -90, l1: { to: [92, 87], b: 'u' }, a1: [100, 180], db: 'both' }, B: { hip: [62, 84], t: -90, hdir: -90, l1: { to: [92, 87], b: 'u' }, a1: [180, 180], db: 'both' } },
     bentrow: { s: 1, A: { fa: [64, 87], t: 62, hdir: 45, l1: [28, -8], a1: [4, 4], db: 'both' }, B: { fa: [64, 87], t: 62, hdir: 45, l1: [28, -8], a1: [-100, -15], db: 'both' } },
     lunge: { s: 1, A: { fa: [84, 87], t: 0, l1: [0, 0], l2: { to: [82, 87], b: 'd' }, a1: [0, 0], db: 'both' }, B: { fa: [84, 87], t: 8, l1: [78, -5], l2: { to: [40, 84], b: 'd' }, a1: [0, 0], db: 'both', ft2: 30 } },
+    wallsit: { s: 1, props: '<path d="M52 -6V88" stroke="rgba(255,255,255,.38)" stroke-width="3" stroke-linecap="round"/>', A: { fa: [58, 87], t: 0, l1: [0, 0], a1: [0, 0] }, B: { fa: [78, 87], t: 0, l1: [90, 0], a1: [20, 88] } },
     lateral: { f: 1, A: { arm: [8, 5], legL: [3, 2], legR: [3, 2], db: 1 }, B: { arm: [84, 78], legL: [3, 2], legR: [3, 2], db: 1 } },
     bandstep: { f: 1, A: { arm: [22, 16], legL: [3, 2], legR: [3, 2], band: 'ankles' }, B: { arm: [22, 16], legL: [4, 3], legR: [26, 24], band: 'ankles' } },
     pullapart: { f: 1, A: { arm: [32, -70], legL: [3, 2], legR: [3, 2], band: 'hands' }, B: { arm: [88, 88], legL: [3, 2], legR: [3, 2], band: 'hands' } }
@@ -111,6 +112,7 @@
   var MATCH = [
     [/chanty/i, null],
     [/seitheb/i, 'lateral'],
+    [/wall.?sit|wandsitz/i, 'wallsit'],
     [/trizeps/i, 'tri'],
     [/bizeps|curl/i, 'curl'],
     [/schulterdr|überkopf.?press/i, 'ohp'],
