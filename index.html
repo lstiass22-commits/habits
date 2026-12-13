@@ -456,19 +456,25 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .kordh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 16px 8px}
 .kordh .label{margin:0}
 .kordh small{font-size:11.5px;color:var(--faint)}
-.kor{display:flex;align-items:center;gap:6px;height:50px;padding:0 8px 0 6px;border-top:1px solid var(--hair);position:relative;transition:transform .16s;background:transparent}
+.kou{position:relative;transition:transform .16s;border-top:1px solid var(--hair);background:transparent}
+.kou.drag{transition:none;z-index:3;background:#202d35;box-shadow:0 8px 24px rgba(0,0,0,.55);border-radius:14px;border-top-color:transparent}
+.kor{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 8px 0 6px;position:relative}
+.kor+.kor{border-top:1px dashed var(--hair)}
 .kor.in::before,.kedit.in::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--c)}
-.kor.drag{transition:none;z-index:3;background:#202d35;box-shadow:0 8px 24px rgba(0,0,0,.55);border-radius:14px;border-top-color:transparent}
-.kgrip{flex:none;width:36px;height:44px;display:grid;place-items:center;color:var(--faint);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
-.kor.drag .kgrip{color:var(--teal);cursor:grabbing}
-.kon{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;font-size:14.5px}
-.kon .kn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kor.ka.in::before{bottom:0}
+.kor.kb.in::before{top:0}
+.kgsp{flex:none;width:36px}
+.kon{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-size:14.5px;padding:6px 0;line-height:1.25}
+.kon .kn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kon em:empty{display:none}
 .kon em,.ktg{flex:none;font-style:normal;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--c,var(--muted))}
 .ktg{margin-left:4px}
 .kar{flex:none;display:flex;gap:2px}
 .kar button{width:34px;height:34px;border-radius:50%;border:0;background:none;color:var(--muted);display:grid;place-items:center;padding:0}
 .kar button:active:not(:disabled){background:rgba(255,255,255,.1)}
-.kar button:disabled{opacity:.25}
+.kar button:disabled{opacity:.22}
+.kar .klk.on{color:var(--teal);background:rgba(0,241,159,.14)}
+.kauto{display:block;margin:2px 16px 6px;background:none;border:0;color:var(--muted);font-size:12.5px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
 .kordn{margin:6px 16px 4px;font-size:12px;color:var(--faint);line-height:1.4}
 .kedit{position:relative}
 .kedit{padding:14px 16px 16px;display:grid;gap:9px}
@@ -783,21 +789,33 @@ body{overscroll-behavior:none;touch-action:manipulation}
   /* ---------- Krafttraining: Startplan (alles in der App änderbar) ---------- */
   function kid(){return 'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 
+  /* Block 1: Brust ↔ Kniebeugen im Wechsel, danach Ziehen. lk=true: mit der nächsten Übung gekoppelt. */
+  function krP(){
+    function e(n,sets,reps,load,note,lk){return {id:kid(),name:n,sets:sets,reps:reps,load:load,note:note||'',lk:!!lk};}
+    return {
+      push:function(sets,lk){return e('Liegestütze',sets,'10–15','Körpergewicht','Füße erhöht, wenn es zu leicht wird',lk);},
+      press:function(sets,lk){return e('Hantel-Brustpresse am Boden',sets,'12','5 kg','',lk);},
+      squat:function(sets){return e('Goblet-Kniebeuge',sets,'15','5 kg','Hantel vor der Brust, 3 Sek. runter');},
+      row:function(sets,lk){return e('Vorgebeugtes Rudern',sets,'12','5 kg','',lk);},
+      curl:function(sets){return e('Bizeps-Curls',sets,'15','5 kg');},
+      tri:function(sets){return e('Trizeps-Strecken über Kopf',sets,'15','5 kg');},
+      pull:function(sets,lk){return e('Band Pull-Aparts',sets,'15','Band','',lk);},
+      bridge:function(sets){return e('Einbeinige Glute Bridge',sets,'12 je Seite','Körpergewicht');},
+      lat:function(sets,lk){return e('Seitheben',sets,'15','5 kg','Kontrolliert, ohne Schwung',lk);},
+      chanty:function(){return e('Chanty Bauchworkout',1,'15 Min.','Video','Zum Abschluss');}
+    };
+  }
+  function krGKSplit(){
+    var q=krP();
+    return [q.push(3,true),q.squat(3),q.press(3,true),q.squat(3),q.row(3,true),q.curl(2),q.pull(3,true),q.bridge(3),q.chanty()];
+  }
   function krCompact(){
-    function e(n,sets,reps,load,note){return {id:kid(),name:n,sets:sets,reps:reps,load:load,note:note||''};}
-    var goblet=function(){return e('Goblet-Kniebeuge',3,'15','5 kg','Hantel vor der Brust, 3 Sek. runter');};
-    var push=function(){return e('Liegestütze',3,'10–15','Körpergewicht','Füße erhöht, wenn es zu leicht wird');};
-    var row=function(){return e('Einarmiges Hantelrudern',3,'12 je Seite','5 kg','Direkt nach den Liegestützen (Superset) spart Zeit');};
-    var rdl=function(){return e('Einbeiniges Rumänisches Kreuzheben',3,'10 je Seite','5 kg');};
-    var press=function(){return e('Schulterdrücken',3,'12','5 kg');};
-    var chanty=function(){return e('Chanty Bauchworkout',1,'15 Min.','Video','Zum Abschluss');};
-    var bridge=function(){return e('Einbeinige Glute Bridge',3,'12 je Seite','Körpergewicht');};
-    var lunge=function(){return e('Ausfallschritt rückwärts',3,'10 je Seite','5 kg');};
-    var lat=function(){return e('Seitheben',3,'15','5 kg','Kontrolliert, ohne Schwung');};
+    function plan(min,list){return {id:kid(),name:'Ganzkörper',min:min,ex:list};}
+    var q=krP();
     return [
-      {id:kid(),name:'Ganzkörper',min:30,ex:[goblet(),push(),row(),rdl(),press(),lat(),chanty()]},
-      {id:kid(),name:'Ganzkörper',min:40,ex:[goblet(),push(),row(),rdl(),press(),bridge(),lat(),lunge(),chanty()]},
-      {id:kid(),name:'Ganzkörper',min:45,ex:[goblet(),push(),row(),rdl(),press(),bridge(),lat(),lunge(),e('Bizeps-Curls',2,'15','5 kg'),e('Trizeps-Strecken über Kopf',2,'15','5 kg'),chanty()]}
+      plan(30,[q.push(3,true),q.squat(3),q.press(2,true),q.squat(2),q.row(3,true),q.bridge(3),q.pull(2),q.chanty()]),
+      plan(40,[q.push(3,true),q.squat(3),q.press(3,true),q.squat(3),q.row(3,true),q.curl(2),q.pull(3,true),q.bridge(3),q.lat(3),q.chanty()]),
+      plan(45,[q.push(3,true),q.squat(3),q.press(3,true),q.squat(3),q.row(3,true),q.curl(2),q.pull(3,true),q.bridge(3),q.lat(3,true),q.tri(2),q.chanty()])
     ];
   }
 
@@ -831,7 +849,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   }
   function krDefault(){
     function e(n,sets,reps,load,note){return {id:kid(),name:n,sets:sets,reps:reps,load:load,note:note||''};}
-    return {v:3,pb:{},mode:'split',min:40,compact:krCompact(),sessions:[],cur:null,days:[
+    return {v:4,pb:{},mode:'split',min:40,compact:krCompact(),sessions:[],cur:null,days:[
       {id:kid(),name:'Oberkörper',ex:[
         e('Liegestütze',3,'10–15','Körpergewicht','Füße erhöht, wenn es zu leicht wird'),
         e('Einarmiges Hantelrudern',3,'12 je Seite','5 kg','Langsam ablassen, 3 Sek.'),
@@ -848,13 +866,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
         e('Wall Sit',3,'max. Zeit','Körpergewicht','Stoppuhr starten, so lange halten wie möglich'),
         e('Seitliche Schritte mit Band',3,'15 je Seite','Band'),
         e('Chanty Bauchworkout',1,'15 Min.','Video','Zum Abschluss')]},
-      {id:kid(),name:'Ganzkörper',ex:[
-        e('Goblet-Kniebeuge',3,'15','5 kg','Hantel vor der Brust, 3 Sek. runter'),
-        e('Hantel-Brustpresse am Boden',3,'12','5 kg'),
-        e('Vorgebeugtes Rudern',3,'12','5 kg'),
-        e('Ausfallschritt rückwärts',3,'10 je Seite','5 kg'),
-        e('Band Pull-Aparts',3,'15','Band'),
-        e('Chanty Bauchworkout',1,'15 Min.','Video','Zum Abschluss')]}
+      {id:kid(),name:'Ganzkörper',ex:krGKSplit()}
     ]};
   }
   function seed(){return {habits:[],log:{},times:{},todos:[],imported:[],better:{goals:[],days:{}},notes:[],kraft:krDefault()};}   /* Start ohne Beispieldaten */
@@ -1626,7 +1638,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     if(tier===2)return KREG[a]!==KREG[b];
     return true;
   }
-  function krGroups(d){
+  function krAutoGroups(d){
     var ex=d.ex,used={},pair={},i,j,t;
     for(t=1;t<=3;t++)for(i=0;i<ex.length;i++){
       if(used[i])continue;
@@ -1647,6 +1659,43 @@ body{overscroll-behavior:none;touch-action:manipulation}
     }
     return out;
   }
+  /* Supersätze per Hand: ex.lk = „mit der nächsten Übung gekoppelt“ (die zwei stehen direkt untereinander) */
+  function krPairable(a,b){return !!(a&&b)&&!/\d+\s*Min/i.test(a.reps||'')&&!/\d+\s*Min/i.test(b.reps||'');}
+  function krUnits(d){
+    var ex=d.ex,out=[],i=0;
+    while(i<ex.length){
+      if(ex[i].lk&&i+1<ex.length&&krPairable(ex[i],ex[i+1])){out.push([ex[i],ex[i+1]]);i+=2;}
+      else{out.push([ex[i]]);i++;}
+    }
+    return out;
+  }
+  function krGroups(d){return krUnits(d).map(function(u){return {a:u[0],b:u[1]||null};});}
+  function krNorm(d){krUnits(d).forEach(function(u){if(u.length===2)u[1].lk=false;else u[0].lk=false;});}
+  function krPairAuto(d){
+    var out=[];
+    krAutoGroups(d).forEach(function(g){g.a.lk=!!g.b;out.push(g.a);if(g.b){g.b.lk=false;out.push(g.b);}});
+    d.ex=out;krNorm(d);
+  }
+  /* v4: Supersätze per Hand. Bestehende Pläne bekommen ihre bisherigen Paare als Kopplung; die unveränderten Ganzkörper-Pläne werden durch die neuen ersetzt. */
+  function krMig4(k){
+    function sig(d){return d.ex.map(function(x){return x.name;}).join('|');}
+    var OLD={split:'Goblet-Kniebeuge|Hantel-Brustpresse am Boden|Vorgebeugtes Rudern|Ausfallschritt rückwärts|Band Pull-Aparts|Chanty Bauchworkout',
+      30:'Goblet-Kniebeuge|Liegestütze|Einarmiges Hantelrudern|Einbeiniges Rumänisches Kreuzheben|Schulterdrücken|Seitheben|Chanty Bauchworkout',
+      40:'Goblet-Kniebeuge|Liegestütze|Einarmiges Hantelrudern|Einbeiniges Rumänisches Kreuzheben|Schulterdrücken|Einbeinige Glute Bridge|Seitheben|Ausfallschritt rückwärts|Chanty Bauchworkout',
+      45:'Goblet-Kniebeuge|Liegestütze|Einarmiges Hantelrudern|Einbeiniges Rumänisches Kreuzheben|Schulterdrücken|Einbeinige Glute Bridge|Seitheben|Ausfallschritt rückwärts|Bizeps-Curls|Trizeps-Strecken über Kopf|Chanty Bauchworkout'};
+    function swap(d,list){d.ex=list;if(k.cur&&k.cur.day===d.id)k.cur=null;}
+    k.days.forEach(function(d){
+      if(d.name==='Ganzkörper'&&sig(d)===OLD.split)swap(d,krGKSplit());
+      else krPairAuto(d);
+    });
+    var fresh=krCompact();
+    k.compact.forEach(function(d){
+      var f=fresh.filter(function(x){return x.min===d.min;})[0];
+      if(f&&sig(d)===OLD[d.min])swap(d,f.ex);else krPairAuto(d);
+    });
+    k.v=4;
+  }
+  if(state.kraft.v<4){krMig4(state.kraft);save();}
   var KSSC=['#00f19f','#0093e7','#ffde00','#ff6fa5','#a98bff','#ff9a3c'];
   function krTagMap(d){
     var m={},gi=0;
@@ -1745,7 +1794,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     if(!KR.edit){
       var cur=krCur(),done=0,ssOn=!!state.kraft.ss;
       h+='<button type="button" class="when kss" role="switch" aria-checked="'+ssOn+'" data-kss><span class="ci" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span><span class="wt">Supersätze<small>'+(ssOn?'Zwei Übungen im Wechsel, dann Pause':'Aus: eine Übung nach der anderen')+'</small></span><span class="sw" aria-hidden="true"></span></button>';
-      if(ssOn)h+='<p class="dnote" style="margin:-4px 4px 0">Im Wechsel: Satz 1 von A, direkt Satz 1 von B, dann 45–60 Sek. Pause. Gepaart werden gegenüberliegende Muskeln (z. B. Drücken ↔ Ziehen). Laut Meta-Analyse (2025) bringt das gleiche Kraft- und Muskelgewinne in kürzerer Zeit.</p>';
+      if(ssOn)h+='<p class="dnote" style="margin:-4px 4px 0">Im Wechsel: Satz 1 von A, direkt Satz 1 von B, dann 45–60 Sek. Pause. Gepaart ist so, wie du es im Bearbeiten-Modus gekoppelt hast. Laut Meta-Analyse (2025) bringt das gleiche Kraft- und Muskelgewinne in kürzerer Zeit.</p>';
       function chipsFor(x){
         var n=Math.min(cur.sets[x.id]||0,x.sets),chips='',i;done+=n;
         for(i=0;i<x.sets;i++)chips+='<button type="button" class="kset'+(i<n?' on':'')+'" data-kset="'+esc(x.id)+'" data-i="'+i+'" aria-pressed="'+(i<n)+'" aria-label="Satz '+(i+1)+'">'+(i+1)+'</button>';
@@ -1776,13 +1825,27 @@ body{overscroll-behavior:none;touch-action:manipulation}
     }else{
       h+='<div class="card kedit"><label class="label" for="kdn">Name des Trainingstags</label><input id="kdn" type="text" maxlength="40" data-kf="dname" value="'+esc(d.name)+'" autocomplete="off"></div>';
       var tm=krTagMap(d),arrU='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg>',arrD='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10l6 6 6-6"/></svg>';
+      var us=krUnits(d),icLink='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
       if(d.ex.length>1){
-        h+='<div class="card kord"><div class="kordh"><span class="label">Reihenfolge</span><small>Am Griff ziehen oder Pfeile nutzen</small></div>';
-        d.ex.forEach(function(x,i){
-          var v=tm[x.id];
-          h+='<div class="kor'+(v?' in':'')+'" data-kx="'+esc(x.id)+'" data-korow="'+esc(x.id)+'"'+(v?' style="--c:'+v.c+'"':'')+'><span class="kgrip" data-kgrip role="button" aria-label="Verschieben: '+esc(x.name)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span><span class="kon"><span class="kn">'+esc(x.name||'Neue Übung')+'</span><em data-ktag="'+esc(x.id)+'">'+(v?v.t:'')+'</em></span><span class="kar"><button type="button" data-kmv="'+esc(x.id)+'" data-dir="-1" aria-label="Nach oben"'+(i===0?' disabled':'')+'>'+arrU+'</button><button type="button" data-kmv="'+esc(x.id)+'" data-dir="1" aria-label="Nach unten"'+(i===d.ex.length-1?' disabled':'')+'>'+arrD+'</button></span></div>';
+        h+='<div class="card kord"><div class="kordh"><span class="label">Supersätze</span><small>Ziehen oder Pfeile</small></div>';
+        us.forEach(function(u,ui){
+          var pair=u.length===2,nu=us[ui+1],first=u[0];
+          h+='<div class="kou" data-kou="'+esc(first.id)+'">';
+          u.forEach(function(x,k){
+            var v=tm[x.id],isA=k===0,ctl='';
+            if(isA){
+              var can=pair||(nu&&nu.length===1&&krPairable(x,nu[0]));
+              ctl='<span class="kar"><button type="button" class="klk'+(pair?' on':'')+'" data-klk="'+esc(x.id)+'" aria-pressed="'+pair+'" aria-label="'+(pair?'Superset lösen':'Mit der nächsten Übung koppeln')+'"'+(can?'':' disabled')+'>'+icLink+'</button>'
+                +'<button type="button" data-kmv="'+esc(x.id)+'" data-dir="-1" aria-label="Nach oben"'+(ui===0?' disabled':'')+'>'+arrU+'</button>'
+                +'<button type="button" data-kmv="'+esc(x.id)+'" data-dir="1" aria-label="Nach unten"'+(ui===us.length-1?' disabled':'')+'>'+arrD+'</button></span>';
+            }
+            h+='<div class="kor'+(v?' in':'')+(pair?(isA?' ka':' kb'):'')+'" data-kx="'+esc(x.id)+'" data-korow="'+esc(x.id)+'"'+(v?' style="--c:'+v.c+'"':'')+'>'
+              +(isA?'<span class="kgrip" data-kgrip role="button" aria-label="Verschieben: '+esc(x.name)+'"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>':'<span class="kgsp"></span>')
+              +'<span class="kon"><span class="kn">'+esc(x.name||'Neue Übung')+'</span><em data-ktag="'+esc(x.id)+'">'+(v?v.t:'')+'</em></span>'+ctl+'</div>';
+          });
+          h+='</div>';
         });
-        h+='<p class="kordn">'+(state.kraft.ss?'Gleiche Farbe = ein Superset (im Wechsel).':'Gleiche Farbe = ein Superset, sobald du Supersätze im Training einschaltest.')+'</p></div>';
+        h+='<p class="kordn">Kettensymbol: koppelt eine Übung mit der <b>nächsten</b> zu einem Superset. Gleiche Farbe = ein Superset'+(state.kraft.ss?'.':' (im Training, sobald du Supersätze einschaltest).')+'</p><button type="button" class="kauto" data-kauto>Automatisch vorschlagen</button></div>';
       }
       d.ex.forEach(function(x){
         var v=tm[x.id];
@@ -1857,53 +1920,55 @@ body{overscroll-behavior:none;touch-action:manipulation}
     save();
   });
 
-  /* ---------- Krafttraining: Reihenfolge per Ziehen / Pfeile ---------- */
-  function krMove(id,to){
+  /* ---------- Krafttraining: Reihenfolge per Ziehen / Pfeilen (Supersätze bleiben zusammen) ---------- */
+  function krMoveUnit(id,to){
     var d=krDay();if(!d)return false;
-    var i=-1;d.ex.forEach(function(x,k){if(x.id===id)i=k;});
-    to=Math.max(0,Math.min(d.ex.length-1,to));
+    var us=krUnits(d),i=-1;us.forEach(function(u,k){if(u[0].id===id)i=k;});
+    to=Math.max(0,Math.min(us.length-1,to));
     if(i<0||i===to)return false;
-    var it=d.ex.splice(i,1)[0];d.ex.splice(to,0,it);save();return true;
+    var u=us.splice(i,1)[0];us.splice(to,0,u);
+    d.ex=[].concat.apply([],us);krNorm(d);save();return true;
   }
   (function(){
     var G=null;
-    function reset(){if(!G)return;G.rows.forEach(function(r){r.style.transform='';r.classList.remove('drag');});G=null;}
+    function reset(){if(!G)return;G.units.forEach(function(r){r.style.transform='';r.classList.remove('drag');});G=null;}
     document.addEventListener('pointerdown',function(e){
       var gr=e.target.closest&&e.target.closest('[data-kgrip]');
       if(!gr||!KR.edit)return;
       if(e.pointerType==='mouse'&&e.button!==0)return;
-      var row=gr.closest('.kor'),rows=[].slice.call(row.parentNode.querySelectorAll('.kor'));
-      var step=rows.length>1?rows[1].offsetTop-rows[0].offsetTop:row.offsetHeight;
-      var from=rows.indexOf(row);
-      G={row:row,rows:rows,from:from,to:from,y0:e.clientY,step:step||50,id:e.pointerId,gr:gr,sc:$('#krScroll'),s0:$('#krScroll').scrollTop};
+      var un=gr.closest('.kou'),units=[].slice.call(un.parentNode.querySelectorAll('.kou'));
+      var from=units.indexOf(un);
+      G={un:un,units:units,from:from,to:from,y0:e.clientY,id:e.pointerId,sc:$('#krScroll'),s0:$('#krScroll').scrollTop,
+         tops:units.map(function(u){return u.offsetTop;}),hs:units.map(function(u){return u.offsetHeight;})};
       try{gr.setPointerCapture(e.pointerId);}catch(x){}
-      row.classList.add('drag');
+      un.classList.add('drag');
       var ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur();
       e.preventDefault();
     });
     document.addEventListener('pointermove',function(e){
       if(!G||e.pointerId!==G.id)return;
-      var n=G.rows.length,dy=e.clientY-G.y0+(G.sc.scrollTop-G.s0);
-      dy=Math.max(-G.from*G.step,Math.min((n-1-G.from)*G.step,dy));
-      G.row.style.transform='translateY('+dy+'px)';
-      var to=Math.max(0,Math.min(n-1,Math.round(G.from+dy/G.step)));
-      G.to=to;
-      G.rows.forEach(function(r,i){
-        if(r===G.row)return;
+      var n=G.units.length,f=G.from,T=G.tops,H=G.hs;
+      var dy=e.clientY-G.y0+(G.sc.scrollTop-G.s0);
+      dy=Math.max(T[0]-T[f],Math.min(T[n-1]+H[n-1]-H[f]-T[f],dy));
+      G.un.style.transform='translateY('+dy+'px)';
+      var c=T[f]+H[f]/2+dy,t=0,i;
+      for(i=0;i<n;i++)if(i!==f&&T[i]+H[i]/2<c)t++;
+      G.to=t;
+      G.units.forEach(function(r,i){
+        if(i===f)return;
         var sh=0;
-        if(G.from<to&&i>G.from&&i<=to)sh=-G.step;
-        else if(G.from>to&&i<G.from&&i>=to)sh=G.step;
+        if(f<t&&i>f&&i<=t)sh=-H[f];
+        else if(f>t&&i<f&&i>=t)sh=H[f];
         r.style.transform=sh?'translateY('+sh+'px)':'';
       });
-      /* am Rand automatisch scrollen */
       var rc=G.sc.getBoundingClientRect();
       if(e.clientY<rc.top+60)G.sc.scrollTop-=10;else if(e.clientY>rc.bottom-60)G.sc.scrollTop+=10;
     });
     function end(e){
       if(!G||e.pointerId!==G.id)return;
-      var id=G.row.dataset.korow,to=G.to,from=G.from;
+      var id=G.un.dataset.kou,to=G.to,from=G.from;
       reset();
-      if(to!==from&&krMove(id,to))krPaint();
+      if(to!==from&&krMoveUnit(id,to))krPaint();
     }
     document.addEventListener('pointerup',end);
     document.addEventListener('pointercancel',function(e){if(G&&e.pointerId===G.id)reset();});
@@ -2231,7 +2296,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas],[data-kpb],[data-ktgo],[data-ktreset],[data-ktimer],[data-kmv]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas],[data-kpb],[data-ktgo],[data-ktreset],[data-ktimer],[data-kmv],[data-klk],[data-kauto]');
     if(!t)return;
     if(t.hasAttribute('data-kpb')){KPB=!KPB;render();return;}
     if(t.hasAttribute('data-ktreset')){ktReset();krPaint();return;}
@@ -2284,8 +2349,10 @@ body{overscroll-behavior:none;touch-action:manipulation}
       state.kraft.cur=null;closeKr();return;
     }
     if(t.hasAttribute('data-kaddex')){var ka=krDay();if(ka){ka.ex.push({id:kid(),name:'',sets:3,reps:'12',load:'5 kg',note:''});save();krPaint();var ins=$('#krScroll').querySelectorAll('[data-kf="name"]');if(ins.length)ins[ins.length-1].focus();}return;}
-    if(t.dataset.kmv){var kd0=krDay();if(kd0){var ki=-1;kd0.ex.forEach(function(x,k){if(x.id===t.dataset.kmv)ki=k;});if(ki>-1&&krMove(t.dataset.kmv,ki+parseInt(t.dataset.dir,10)))krPaint();}return;}
-    if(t.dataset.kdelex){var kb=krDay();if(kb){kb.ex=kb.ex.filter(function(x){return x.id!==t.dataset.kdelex;});save();krPaint();}return;}
+    if(t.dataset.kmv){var kd0=krDay();if(kd0){var ui=-1;krUnits(kd0).forEach(function(u,k){if(u[0].id===t.dataset.kmv)ui=k;});if(ui>-1&&krMoveUnit(t.dataset.kmv,ui+parseInt(t.dataset.dir,10)))krPaint();}return;}
+    if(t.dataset.klk){var kd1=krDay();if(kd1){var lx=kd1.ex.filter(function(x){return x.id===t.dataset.klk;})[0];if(lx){lx.lk=!lx.lk;krNorm(kd1);if(lx.lk===false&&!krUnits(kd1).some(function(u){return u.length===2&&u[0]===lx;})){}save();krPaint();}}return;}
+    if(t.hasAttribute('data-kauto')){var kd2=krDay();if(kd2){krPairAuto(kd2);save();krPaint();}return;}
+    if(t.dataset.kdelex){var kb=krDay();if(kb){krUnits(kb).forEach(function(u){if(u.length===2&&u[1].id===t.dataset.kdelex)u[0].lk=false;});kb.ex=kb.ex.filter(function(x){return x.id!==t.dataset.kdelex;});krNorm(kb);save();krPaint();}return;}
     if(t.hasAttribute('data-kaddday')){var nd={id:kid(),name:'Neuer Tag',ex:[]};state.kraft.days.push(nd);save();render();KR.id=nd.id;KR.edit=true;KR.snap=JSON.parse(JSON.stringify(nd));krPaint();krReset();$('#kr').hidden=false;$('#krScroll').scrollTop=0;return;}
     if(t.hasAttribute('data-kdelday')){state.kraft.days=state.kraft.days.filter(function(x){return x.id!==KR.id;});if(state.kraft.cur&&state.kraft.cur.day===KR.id)state.kraft.cur=null;save();closeKr();return;}
     if(t.dataset.ksdel){state.kraft.sessions=state.kraft.sessions.filter(function(x){return x.id!==t.dataset.ksdel;});save();if(!$('#kh').hidden)khPaint();render();return;}
