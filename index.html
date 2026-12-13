@@ -494,6 +494,18 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .ksaveas:active{transform:scale(.98)}
 .kshint{margin:0 4px;font-size:12.5px;color:var(--faint);line-height:1.45}
 
+.exhd{display:block}
+.exhd.hasfig{display:grid;grid-template-columns:116px 1fr;gap:12px;align-items:center}
+.exinfo{display:grid;gap:8px;min-width:0}
+.exinfo .t{display:grid;gap:3px}
+.exhd:not(.hasfig) .exinfo .t{display:flex}
+.exhd.hasfig .t span{justify-self:start}
+.exinfo .nt{margin:0}
+.fgw{display:block;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--hair);overflow:hidden}
+.fgw svg.fig{display:block;width:100%;height:auto}
+.fgw.yt{display:grid;place-items:center;align-content:center;gap:2px;aspect-ratio:140/104;color:#ff4d4d;text-decoration:none}
+.fgw.yt small{font:600 9.5px var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
 /* Tagesfenster */
 .dsheet{position:fixed;inset:0;z-index:20}
 .dsheet[hidden]{display:none}
@@ -705,6 +717,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 <div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 26 26"><circle class="t" cx="13" cy="13" r="10"/><g class="g" id="ptrg"><circle class="a" id="ptra" cx="13" cy="13" r="10" transform="rotate(-90 13 13)"/></g><path class="pl" d="M13 8.2v9.6M8.2 13h9.6"/></svg><span class="pt">Neues Habit</span></div>
 
 <script src="health.js"></script>
+<script src="figs.js"></script>
 <script>
 (function(){
   var DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
@@ -1645,7 +1658,10 @@ body{overscroll-behavior:none;touch-action:manipulation}
         return chips;
       }
       function exBody(x,tag){
-        return '<div class="t"><b>'+(tag?'<i class="ssl">'+tag+'</i>':'')+esc(x.name)+'</b><span>'+x.sets+' × '+esc(x.reps||'–')+(x.load?' · '+esc(x.load):'')+'</span></div>'+(x.note?'<div class="nt">'+esc(x.note)+'</div>':'')+'<div class="ksets">'+chipsFor(x)+'</div>';
+        var fig=window.Figs?Figs.html(x.name):'',yt=/chanty/i.test(x.name||'');
+        if(yt)fig='<a class="fgw yt" href="https://www.youtube.com/results?search_query=Chanty+Bauchworkout" target="_blank" rel="noopener" aria-label="Chanty Bauchworkout auf YouTube suchen"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><small>YouTube</small></a>';
+        else if(fig)fig='<div class="fgw">'+fig+'</div>';
+        return '<div class="exhd'+(fig?' hasfig':'')+'">'+fig+'<div class="exinfo"><div class="t"><b>'+(tag?'<i class="ssl">'+tag+'</i>':'')+esc(x.name)+'</b><span>'+x.sets+' × '+esc(x.reps||'–')+(x.load?' · '+esc(x.load):'')+'</span></div>'+(x.note?'<div class="nt">'+esc(x.note)+'</div>':'')+'</div></div><div class="ksets">'+chipsFor(x)+'</div>';
       }
       if(ssOn){
         var gi=0;
@@ -1671,6 +1687,19 @@ body{overscroll-behavior:none;touch-action:manipulation}
       h+='<button type="button" class="add" style="margin-top:0" data-kaddex>+ Übung hinzufügen</button><p class="kshint">Änderungen gelten sofort für dieses Workout. Willst du das alte behalten, gib oben einen neuen Namen ein und speichere es als zweites Workout.</p><button type="button" class="ksaveas" data-ksaveas>Als neues Workout speichern</button>'+(state.kraft.days.some(function(x){return x.id===KR.id;})?'<button type="button" class="kdelday" data-kdelday>Trainingstag löschen</button>':'');
     }
     var sc=$('#krScroll'),top=sc.scrollTop;sc.innerHTML=h;sc.scrollTop=top;
+    krAnim();
+  }
+  var KRAF=0;
+  function krAnim(){
+    cancelAnimationFrame(KRAF);
+    if(!window.Figs||KR.edit||$('#kr').hidden)return;
+    var still=reduceMotion(),last=0;
+    function f(ts){
+      if($('#kr').hidden||KR.edit)return;
+      if(ts-last>33||still){last=ts;Figs.tick($('#krScroll'),ts,still);}
+      if(!still)KRAF=requestAnimationFrame(f);
+    }
+    KRAF=requestAnimationFrame(f);
   }
   function openKr(id){KR.id=id;KR.edit=false;KR.snap=null;krPaint();krReset();$('#kr').hidden=false;$('#krScroll').scrollTop=0;}
   function krReset(){var b=$('#krBody'),g=$('#kr .sheet-bg');b.classList.remove('dragging');b.style.transform='';b.style.transition='';g.style.opacity='';g.style.transition='';}
