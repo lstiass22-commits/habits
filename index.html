@@ -1659,7 +1659,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       }
       function exBody(x,tag){
         var fig=window.Figs?Figs.html(x.name):'',yt=/chanty/i.test(x.name||'');
-        if(yt)fig='<a class="fgw yt" href="https://www.youtube.com/results?search_query=Chanty+Bauchworkout" target="_blank" rel="noopener" aria-label="Chanty Bauchworkout auf YouTube suchen"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><small>YouTube</small></a>';
+        if(yt)fig='<a class="fgw yt" href="https://www.dailymotion.com/video/x7u9b9r" target="_blank" rel="noopener" aria-label="Chanty Bauchworkout als Video öffnen"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><small>Video öffnen</small></a>';
         else if(fig)fig='<div class="fgw">'+fig+'</div>';
         return '<div class="exhd'+(fig?' hasfig':'')+'">'+fig+'<div class="exinfo"><div class="t"><b>'+(tag?'<i class="ssl">'+tag+'</i>':'')+esc(x.name)+'</b><span>'+x.sets+' × '+esc(x.reps||'–')+(x.load?' · '+esc(x.load):'')+'</span></div>'+(x.note?'<div class="nt">'+esc(x.note)+'</div>':'')+'</div></div><div class="ksets">'+chipsFor(x)+'</div>';
       }
