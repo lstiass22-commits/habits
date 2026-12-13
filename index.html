@@ -459,6 +459,13 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .kdelday{background:none;border:1px solid var(--hair);border-radius:999px;padding:13px;color:var(--muted);font-size:13.5px;font-weight:600}
 .kdelday:hover{color:var(--red);border-color:var(--red)}
 
+.kseg{margin:10px 0 18px!important}
+.kmins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.kmins button{height:64px;border-radius:18px;border:1px solid var(--hair);background:rgba(255,255,255,.05);color:var(--muted);font:700 26px var(--font-display);font-variant-numeric:tabular-nums;display:grid;align-content:center;justify-items:center;line-height:1;padding:0;transition:background .15s,color .15s,transform .12s}
+.kmins button small{font:600 10px var(--font-display);letter-spacing:.12em;text-transform:uppercase;margin-top:5px}
+.kmins button:active{transform:scale(.96)}
+.kmins button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#03150e}
+
 /* Tagesfenster */
 .dsheet{position:fixed;inset:0;z-index:20}
 .dsheet[hidden]{display:none}
@@ -685,9 +692,26 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Krafttraining: Startplan (alles in der App änderbar) ---------- */
   function kid(){return 'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+  function krCompact(){
+    function e(n,sets,reps,load,note){return {id:kid(),name:n,sets:sets,reps:reps,load:load,note:note||''};}
+    var goblet=function(){return e('Goblet-Kniebeuge',3,'15','5 kg','Hantel vor der Brust, 3 Sek. runter');};
+    var push=function(){return e('Liegestütze',3,'10–15','Körpergewicht','Füße erhöht, wenn es zu leicht wird');};
+    var row=function(){return e('Einarmiges Hantelrudern',3,'12 je Seite','5 kg','Direkt nach den Liegestützen (Superset) spart Zeit');};
+    var rdl=function(){return e('Einbeiniges Rumänisches Kreuzheben',3,'10 je Seite','5 kg');};
+    var press=function(){return e('Schulterdrücken',3,'12','5 kg');};
+    var plank=function(){return e('Unterarmstütz (Plank)',3,'40 Sek.','Körpergewicht');};
+    var bridge=function(){return e('Einbeinige Glute Bridge',3,'12 je Seite','Körpergewicht');};
+    var lat=function(){return e('Seitheben',3,'15','5 kg','Kontrolliert, ohne Schwung');};
+    return [
+      {id:kid(),name:'Ganzkörper',min:30,ex:[goblet(),push(),row(),rdl(),press(),plank()]},
+      {id:kid(),name:'Ganzkörper',min:40,ex:[goblet(),push(),row(),rdl(),press(),bridge(),lat(),plank()]},
+      {id:kid(),name:'Ganzkörper',min:45,ex:[goblet(),push(),row(),rdl(),press(),bridge(),lat(),e('Bizeps-Curls',2,'15','5 kg'),e('Trizeps-Strecken über Kopf',2,'15','5 kg'),plank()]}
+    ];
+  }
   function krDefault(){
     function e(n,sets,reps,load,note){return {id:kid(),name:n,sets:sets,reps:reps,load:load,note:note||''};}
-    return {sessions:[],cur:null,days:[
+    return {mode:'split',min:40,compact:krCompact(),sessions:[],cur:null,days:[
       {id:kid(),name:'Oberkörper',ex:[
         e('Liegestütze',3,'10–15','Körpergewicht','Füße erhöht, wenn es zu leicht wird'),
         e('Einarmiges Hantelrudern',3,'12 je Seite','5 kg','Langsam ablassen, 3 Sek.'),
@@ -717,7 +741,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
-      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];if(!s.kraft||!Array.isArray(s.kraft.days))s.kraft=krDefault();if(!Array.isArray(s.kraft.sessions))s.kraft.sessions=[];return s;}}
+      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];if(!s.kraft||!Array.isArray(s.kraft.days))s.kraft=krDefault();if(!Array.isArray(s.kraft.sessions))s.kraft.sessions=[];if(!Array.isArray(s.kraft.compact)){s.kraft.compact=krCompact();s.kraft.mode='split';s.kraft.min=40;}return s;}}
     }catch(e){}
     return seed();
   }
@@ -1464,7 +1488,8 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Krafttraining: Übersicht und Trainings-Popup ---------- */
   var KR={id:null,edit:false};
-  function krDay(){return state.kraft.days.filter(function(d){return d.id===KR.id;})[0];}
+  function krDay(){return state.kraft.days.concat(state.kraft.compact).filter(function(d){return d.id===KR.id;})[0];}
+  function krMin(d){var n=0;d.ex.forEach(function(x){n+=x.sets;});return Math.round(n*1.5+3);}
   function krWeek(){var m=key(mondayOf(today)),n=0;state.kraft.sessions.forEach(function(x){if(x.date>=m)n++;});return n;}
   function krLast(id){var r=null;state.kraft.sessions.forEach(function(x){if(x.day===id&&(!r||x.date>=r.date))r=x;});return r;}
   function krCur(){
@@ -1474,15 +1499,26 @@ body{overscroll-behavior:none;touch-action:manipulation}
   }
   var CHEV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   function krView(){
-    var K=state.kraft,h='';
-    if(K.days.length){
-      h+='<div class="sec"><span class="label">Trainingstage</span><span class="r">Antippen zum Starten</span></div>';
-      K.days.forEach(function(d){
-        var l=krLast(d.id);
-        h+='<button type="button" class="card krd" data-kd="'+esc(d.id)+'"><span class="kt"><b>'+esc(d.name||'Training')+'</b><small>'+d.ex.length+(d.ex.length===1?' Übung':' Übungen')+(l?' · zuletzt '+fmt(parse(l.date),{day:'numeric',month:'short'}):' · noch nicht gemacht')+'</small></span>'+CHEV+'</button>';
-      });
-    }else h+='<div class="card soon"><p>Noch kein Trainingstag. Leg unten deinen ersten an.</p></div>';
-    h+='<button type="button" class="add" data-kaddday>+ Neuer Trainingstag</button>';
+    var K=state.kraft,h='',cm=K.mode==='compact';
+    h+='<div class="seg kseg" role="group" aria-label="Plan"><button type="button" data-kview="split" aria-pressed="'+!cm+'">3 Tage</button><button type="button" data-kview="compact" aria-pressed="'+cm+'">1× Ganzkörper</button></div>';
+    function card(d,title){
+      var l=krLast(d.id);
+      return '<button type="button" class="card krd" data-kd="'+esc(d.id)+'"><span class="kt"><b>'+esc(title)+'</b><small>'+d.ex.length+(d.ex.length===1?' Übung':' Übungen')+' · ca. '+krMin(d)+' Min'+(l?' · zuletzt '+fmt(parse(l.date),{day:'numeric',month:'short'}):' · noch nicht gemacht')+'</small></span>'+CHEV+'</button>';
+    }
+    if(cm){
+      h+='<div class="sec"><span class="label">Zeit für heute</span><span class="r">Wähl, wie lange du hast</span></div><div class="kmins" role="group" aria-label="Dauer">';
+      K.compact.forEach(function(d){h+='<button type="button" data-kmin="'+d.min+'" aria-pressed="'+(K.min===d.min)+'">'+d.min+'<small>Min</small></button>';});
+      h+='</div>';
+      var cd=K.compact.filter(function(d){return d.min===K.min;})[0]||K.compact[0];
+      if(cd)h+=card(cd,(cd.name||'Ganzkörper')+' · '+cd.min+' Min');
+      h+='<p class="dnote" style="margin:0 4px 6px">Der ganze Körper in einer Einheit. Antippen zum Starten oder Anpassen.</p>';
+    }else{
+      if(K.days.length){
+        h+='<div class="sec"><span class="label">Trainingstage</span><span class="r">Antippen zum Starten</span></div>';
+        K.days.forEach(function(d){h+=card(d,d.name||'Training');});
+      }else h+='<div class="card soon"><p>Noch kein Trainingstag. Leg unten deinen ersten an.</p></div>';
+      h+='<button type="button" class="add" data-kaddday>+ Neuer Trainingstag</button>';
+    }
     var ss=K.sessions.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,8);
     if(ss.length){
       h+='<div class="sec" style="margin-top:28px"><span class="label">Letzte Einheiten</span><span class="r">'+K.sessions.length+' gesamt</span></div><ul class="card group" style="list-style:none">';
@@ -1497,7 +1533,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     var d=krDay();if(!d){closeKr();return;}
     $('#krTitle').textContent=d.name||'Training';
     var plan=0;d.ex.forEach(function(x){plan+=x.sets;});
-    $('#krSub').textContent=d.ex.length+(d.ex.length===1?' Übung':' Übungen')+' · '+plan+' Sätze';
+    $('#krSub').textContent=d.ex.length+(d.ex.length===1?' Übung':' Übungen')+' · '+plan+' Sätze · ca. '+krMin(d)+' Min';
     var h='<div class="seg" role="group" aria-label="Modus"><button type="button" data-kmode="t" aria-pressed="'+!KR.edit+'">Training</button><button type="button" data-kmode="e" aria-pressed="'+KR.edit+'">Bearbeiten</button></div>';
     if(!KR.edit){
       var cur=krCur(),done=0;
@@ -1518,7 +1554,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
           +'<div><label class="label">Notiz</label><input type="text" maxlength="80" data-kf="note" data-ke="'+esc(x.id)+'" value="'+esc(x.note||'')+'" autocomplete="off"></div>'
           +'<div class="xrow"><button type="button" class="xdel" data-kdelex="'+esc(x.id)+'">Übung löschen</button></div></div>';
       });
-      h+='<button type="button" class="add" style="margin-top:0" data-kaddex>+ Übung hinzufügen</button><button type="button" class="kdelday" data-kdelday>Trainingstag löschen</button>';
+      h+='<button type="button" class="add" style="margin-top:0" data-kaddex>+ Übung hinzufügen</button>'+(state.kraft.days.some(function(x){return x.id===KR.id;})?'<button type="button" class="kdelday" data-kdelday>Trainingstag löschen</button>':'');
     }
     var sc=$('#krScroll'),top=sc.scrollTop;sc.innerHTML=h;sc.scrollTop=top;
   }
@@ -1840,8 +1876,10 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin]');
     if(!t)return;
+    if(t.dataset.kview){state.kraft.mode=t.dataset.kview;save();render();return;}
+    if(t.dataset.kmin){state.kraft.min=parseInt(t.dataset.kmin,10);save();render();return;}
     if(t.dataset.kd){openKr(t.dataset.kd);return;}
     if(t.hasAttribute('data-krclose')){closeKr();return;}
     if(t.dataset.kmode){KR.edit=t.dataset.kmode==='e';krPaint();return;}
@@ -1851,7 +1889,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       if(!kd)return;
       kd.ex.forEach(function(x){kplan+=x.sets;kdone+=Math.min(kc2.sets[x.id]||0,x.sets);});
       if(!kdone)return;
-      state.kraft.sessions.push({id:kid(),date:todayKey,day:kd.id,name:kd.name,done:kdone,plan:kplan});
+      state.kraft.sessions.push({id:kid(),date:todayKey,day:kd.id,name:(kd.name||'Training')+(kd.min?' · '+kd.min+' Min':''),done:kdone,plan:kplan});
       state.kraft.cur=null;closeKr();return;
     }
     if(t.hasAttribute('data-kaddex')){var ka=krDay();if(ka){ka.ex.push({id:kid(),name:'',sets:3,reps:'12',load:'5 kg',note:''});save();krPaint();var ins=$('#krScroll').querySelectorAll('[data-kf="name"]');if(ins.length)ins[ins.length-1].focus();}return;}
