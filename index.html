@@ -589,6 +589,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     <nav class="dr-nav" aria-label="Bereiche">
       <button class="dr-item" type="button" data-sec="habits" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.7 2.7 5-5.4"/></svg>Habits</button>
       <button class="dr-item" type="button" data-sec="health"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 8.6c0 5.2-8.4 10.6-8.4 10.6S3.6 13.8 3.6 8.6A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8.4 1.9z"/><path d="M7 12.4h2.600l1.400-2.600 2.200 4.800 1.400-2.200H17"/></svg>Sport / Health</button>
+      <button class="dr-item" type="button" data-sec="kraft"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5v5M5.5 7v10M18.5 7v10M21.5 9.5v5M5.5 12h13"/></svg>Krafttraining</button>
       <button class="dr-item" type="button" data-sec="notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.500H6z"/><path d="M14.500 3.500V7.500H18.500M9 12h6.500M9 15.500h6.500"/></svg>Notizen</button>
       <button class="dr-item" type="button" data-sec="todos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/></svg>To-Dos</button>
       <button class="dr-item" type="button" data-sec="better"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg>1 % Better</button>
@@ -1079,6 +1080,14 @@ body{overscroll-behavior:none;touch-action:manipulation}
       $('#title').textContent='To-Dos';
       $('#eyebrow').textContent=state.todos.length?(no?no+' offen':'Alles erledigt'):'Noch leer';
       view.innerHTML=todoView();
+      view.classList.remove('slide-l','slide-r');slide=null;
+      $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
+      return;
+    }
+    if(section==='kraft'){
+      $('#title').textContent='Krafttraining';
+      $('#eyebrow').textContent='Trainingsplan';
+      view.innerHTML='<div class="card soon"><div class="ci2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5v5M5.5 7v10M18.5 7v10M21.5 9.5v5M5.5 12h13"/></svg></div><p>Noch kein Trainingsplan. Den erstellen wir als Nächstes.</p></div>';
       view.classList.remove('slide-l','slide-r');slide=null;
       $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
       return;
