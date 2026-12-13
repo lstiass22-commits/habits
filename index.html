@@ -700,18 +700,37 @@ body{overscroll-behavior:none;touch-action:manipulation}
     var row=function(){return e('Einarmiges Hantelrudern',3,'12 je Seite','5 kg','Direkt nach den Liegestützen (Superset) spart Zeit');};
     var rdl=function(){return e('Einbeiniges Rumänisches Kreuzheben',3,'10 je Seite','5 kg');};
     var press=function(){return e('Schulterdrücken',3,'12','5 kg');};
-    var plank=function(){return e('Unterarmstütz (Plank)',3,'40 Sek.','Körpergewicht');};
+    var chanty=function(){return e('Chanty Bauchworkout',1,'15 Min.','YouTube','Zum Abschluss');};
     var bridge=function(){return e('Einbeinige Glute Bridge',3,'12 je Seite','Körpergewicht');};
+    var lunge=function(){return e('Ausfallschritt rückwärts',3,'10 je Seite','5 kg');};
     var lat=function(){return e('Seitheben',3,'15','5 kg','Kontrolliert, ohne Schwung');};
     return [
-      {id:kid(),name:'Ganzkörper',min:30,ex:[goblet(),push(),row(),rdl(),press(),plank()]},
-      {id:kid(),name:'Ganzkörper',min:40,ex:[goblet(),push(),row(),rdl(),press(),bridge(),lat(),plank()]},
-      {id:kid(),name:'Ganzkörper',min:45,ex:[goblet(),push(),row(),rdl(),press(),bridge(),lat(),e('Bizeps-Curls',2,'15','5 kg'),e('Trizeps-Strecken über Kopf',2,'15','5 kg'),plank()]}
+      {id:kid(),name:'Ganzkörper',min:30,ex:[goblet(),push(),row(),rdl(),press(),lat(),chanty()]},
+      {id:kid(),name:'Ganzkörper',min:40,ex:[goblet(),push(),row(),rdl(),press(),bridge(),lat(),lunge(),chanty()]},
+      {id:kid(),name:'Ganzkörper',min:45,ex:[goblet(),push(),row(),rdl(),press(),bridge(),lat(),lunge(),e('Bizeps-Curls',2,'15','5 kg'),e('Trizeps-Strecken über Kopf',2,'15','5 kg'),chanty()]}
     ];
+  }
+
+  /* Bauchübungen raus, Chanty-Video ans Ende (einmalig für bestehende Pläne) */
+  function krMigrate(k){
+    if(k.v>=2)return;
+    var drop=['Unterarmstütz (Plank)','Dead Bug','Hollow Hold','Yoga zum Abschluss'];
+    k.days.concat(k.compact).forEach(function(d){
+      d.ex=d.ex.filter(function(x){return drop.indexOf(x.name)<0;});
+      if(!d.ex.some(function(x){return /chanty/i.test(x.name);}))d.ex.push({id:kid(),name:'Chanty Bauchworkout',sets:1,reps:'15 Min.',load:'YouTube',note:'Zum Abschluss'});
+      if(d.name==='Beine & Core')d.name='Beine';
+    });
+    k.compact.forEach(function(d){
+      var add=null;
+      if(d.min===30&&!d.ex.some(function(x){return x.name==='Seitheben';}))add={name:'Seitheben',sets:3,reps:'15',load:'5 kg',note:'Kontrolliert, ohne Schwung'};
+      if((d.min===40||d.min===45)&&!d.ex.some(function(x){return x.name==='Ausfallschritt rückwärts';}))add={name:'Ausfallschritt rückwärts',sets:3,reps:'10 je Seite',load:'5 kg',note:''};
+      if(add){add.id=kid();var ci=d.ex.length-1;d.ex.splice(/chanty/i.test((d.ex[ci]||{}).name||'')?ci:d.ex.length,0,add);}
+    });
+    k.v=2;
   }
   function krDefault(){
     function e(n,sets,reps,load,note){return {id:kid(),name:n,sets:sets,reps:reps,load:load,note:note||''};}
-    return {mode:'split',min:40,compact:krCompact(),sessions:[],cur:null,days:[
+    return {v:2,mode:'split',min:40,compact:krCompact(),sessions:[],cur:null,days:[
       {id:kid(),name:'Oberkörper',ex:[
         e('Liegestütze',3,'10–15','Körpergewicht','Füße erhöht, wenn es zu leicht wird'),
         e('Einarmiges Hantelrudern',3,'12 je Seite','5 kg','Langsam ablassen, 3 Sek.'),
@@ -719,35 +738,34 @@ body{overscroll-behavior:none;touch-action:manipulation}
         e('Seitheben',3,'15','5 kg','Kontrolliert, ohne Schwung'),
         e('Bizeps-Curls',2,'15','5 kg'),
         e('Trizeps-Strecken über Kopf',2,'15','5 kg'),
-        e('Unterarmstütz (Plank)',3,'40 Sek.','Körpergewicht')]},
-      {id:kid(),name:'Beine & Core',ex:[
+        e('Chanty Bauchworkout',1,'15 Min.','YouTube','Zum Abschluss')]},
+      {id:kid(),name:'Beine',ex:[
         e('Bulgarische Kniebeuge',3,'12 je Seite','5 kg','Hinterer Fuß auf Stuhl oder Sofa'),
         e('Einbeiniges Rumänisches Kreuzheben',3,'10 je Seite','5 kg'),
         e('Einbeiniges Wadenheben',3,'15 je Seite','Körpergewicht','Auf einer Stufe, ganzer Weg'),
         e('Einbeinige Glute Bridge',3,'12 je Seite','Körpergewicht'),
         e('Seitliche Schritte mit Band',3,'15 je Seite','Band'),
-        e('Dead Bug',3,'10 je Seite','Körpergewicht')]},
+        e('Chanty Bauchworkout',1,'15 Min.','YouTube','Zum Abschluss')]},
       {id:kid(),name:'Ganzkörper',ex:[
         e('Goblet-Kniebeuge',3,'15','5 kg','Hantel vor der Brust, 3 Sek. runter'),
         e('Hantel-Brustpresse am Boden',3,'12','5 kg'),
         e('Vorgebeugtes Rudern',3,'12','5 kg'),
         e('Ausfallschritt rückwärts',3,'10 je Seite','5 kg'),
         e('Band Pull-Aparts',3,'15','Band'),
-        e('Hollow Hold',3,'30 Sek.','Körpergewicht'),
-        e('Yoga zum Abschluss',1,'10 Min.','Matte','Hüftbeuger, Beinrückseite, Brust öffnen')]}
+        e('Chanty Bauchworkout',1,'15 Min.','YouTube','Zum Abschluss')]}
     ]};
   }
   function seed(){return {habits:[],log:{},times:{},todos:[],imported:[],better:{goals:[],days:{}},notes:[],kraft:krDefault()};}   /* Start ohne Beispieldaten */
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
-      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];if(!s.kraft||!Array.isArray(s.kraft.days))s.kraft=krDefault();if(!Array.isArray(s.kraft.sessions))s.kraft.sessions=[];if(!Array.isArray(s.kraft.compact)){s.kraft.compact=krCompact();s.kraft.mode='split';s.kraft.min=40;}return s;}}
+      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];if(!s.kraft||!Array.isArray(s.kraft.days))s.kraft=krDefault();if(!Array.isArray(s.kraft.sessions))s.kraft.sessions=[];if(!Array.isArray(s.kraft.compact)){s.kraft.compact=krCompact();s.kraft.mode='split';s.kraft.min=40;}krMigrate(s.kraft);return s;}}
     }catch(e){}
     return seed();
   }
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
-  var state=load();
+  var state=load();save();   /* Migrationen und Startplan sofort festschreiben */
   /* Sport / Health (health.js) */
   var habitTabsHTML=null;
   Health.init({
@@ -1489,7 +1507,8 @@ body{overscroll-behavior:none;touch-action:manipulation}
   /* ---------- Krafttraining: Übersicht und Trainings-Popup ---------- */
   var KR={id:null,edit:false};
   function krDay(){return state.kraft.days.concat(state.kraft.compact).filter(function(d){return d.id===KR.id;})[0];}
-  function krMin(d){var n=0;d.ex.forEach(function(x){n+=x.sets;});return Math.round(n*1.5+3);}
+  function krMin(d){var n=0,extra=0;d.ex.forEach(function(x){var m=/(\d+)\s*Min/i.exec(x.reps||'');if(m)extra+=parseInt(m[1],10)*x.sets;else n+=x.sets;});return {main:Math.round(n*1.5+3),extra:extra};}
+  function krMinTxt(d){var t=krMin(d);return 'ca. '+t.main+' Min'+(t.extra?' + '+t.extra+' Min Video':'');}
   function krWeek(){var m=key(mondayOf(today)),n=0;state.kraft.sessions.forEach(function(x){if(x.date>=m)n++;});return n;}
   function krLast(id){var r=null;state.kraft.sessions.forEach(function(x){if(x.day===id&&(!r||x.date>=r.date))r=x;});return r;}
   function krCur(){
@@ -1503,7 +1522,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     h+='<div class="seg kseg" role="group" aria-label="Plan"><button type="button" data-kview="split" aria-pressed="'+!cm+'">3 Tage</button><button type="button" data-kview="compact" aria-pressed="'+cm+'">1× Ganzkörper</button></div>';
     function card(d,title){
       var l=krLast(d.id);
-      return '<button type="button" class="card krd" data-kd="'+esc(d.id)+'"><span class="kt"><b>'+esc(title)+'</b><small>'+d.ex.length+(d.ex.length===1?' Übung':' Übungen')+' · ca. '+krMin(d)+' Min'+(l?' · zuletzt '+fmt(parse(l.date),{day:'numeric',month:'short'}):' · noch nicht gemacht')+'</small></span>'+CHEV+'</button>';
+      return '<button type="button" class="card krd" data-kd="'+esc(d.id)+'"><span class="kt"><b>'+esc(title)+'</b><small>'+d.ex.length+(d.ex.length===1?' Übung':' Übungen')+' · '+krMinTxt(d)+(l?' · zuletzt '+fmt(parse(l.date),{day:'numeric',month:'short'}):' · noch nicht gemacht')+'</small></span>'+CHEV+'</button>';
     }
     if(cm){
       h+='<div class="sec"><span class="label">Zeit für heute</span><span class="r">Wähl, wie lange du hast</span></div><div class="kmins" role="group" aria-label="Dauer">';
@@ -1533,7 +1552,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     var d=krDay();if(!d){closeKr();return;}
     $('#krTitle').textContent=d.name||'Training';
     var plan=0;d.ex.forEach(function(x){plan+=x.sets;});
-    $('#krSub').textContent=d.ex.length+(d.ex.length===1?' Übung':' Übungen')+' · '+plan+' Sätze · ca. '+krMin(d)+' Min';
+    $('#krSub').textContent=d.ex.length+(d.ex.length===1?' Übung':' Übungen')+' · '+plan+' Sätze · '+krMinTxt(d);
     var h='<div class="seg" role="group" aria-label="Modus"><button type="button" data-kmode="t" aria-pressed="'+!KR.edit+'">Training</button><button type="button" data-kmode="e" aria-pressed="'+KR.edit+'">Bearbeiten</button></div>';
     if(!KR.edit){
       var cur=krCur(),done=0;
