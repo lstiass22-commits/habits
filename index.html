@@ -104,6 +104,8 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .tdl li{display:flex;align-items:center;gap:12px;padding:11px 8px 11px 14px}
 .tdl li+li{border-top:1px solid var(--hair)}
 .tdl .tk{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.34);background:none;display:grid;place-items:center;color:transparent;padding:0;transition:background .15s,border-color .15s,color .15s}
+.tdl li.td{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .12s}
+.tdl li.td:active{background:rgba(255,255,255,.06)}
 .tdl li.done .tk{background:var(--green);border-color:var(--green);color:#03150e}
 .tdl .tt{flex:1;min-width:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere;padding:4px 0}
 .tdl li.done .tt{color:var(--faint);text-decoration:line-through}
@@ -1193,7 +1195,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   function todoView(){
     var open=state.todos.filter(function(t){return !t.done;}),done=state.todos.filter(function(t){return t.done;});
     function li(t){
-      return '<li class="'+(t.done?'done':'')+'"><button class="tk" type="button" data-td="'+t.id+'" role="checkbox" aria-checked="'+!!t.done+'" aria-label="'+esc(t.text)+'">'+'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
+      return '<li class="td'+(t.done?' done':'')+'" data-td="'+t.id+'"><button class="tk" type="button" data-td="'+t.id+'" role="checkbox" aria-checked="'+!!t.done+'" aria-label="'+esc(t.text)+'">'+'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
         +'<span class="tt">'+esc(t.text)+'</span>'
         +'<button class="tx" type="button" data-tddel="'+t.id+'" aria-label="Löschen: '+esc(t.text)+'"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
     }
