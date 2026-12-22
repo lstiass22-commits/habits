@@ -142,7 +142,7 @@ Object.keys(PANO).forEach(function(i){if(NODE[i]){NODE[i].px=PANO[i][0]*PK;NODE[
 function usePano(){return !!(BG&&S.bgOn);}
 function applyLayout(){
   var pn=usePano();
-  Object.keys(NODE).forEach(function(i){var n=NODE[i],q=pn?(S.pos[i]||[n.px,n.py]):[n.x0,n.y0];n.x=q[0];n.y=q[1];});
+  Object.keys(NODE).forEach(function(i){var n=NODE[i],q=pn?[n.px,n.py]:[n.x0,n.y0];n.x=q[0];n.y=q[1];});
 }
 function pushE(e){EDGES.push(e);EB[e.id]=e;}
 LIFTS.forEach(function(l){
@@ -222,12 +222,12 @@ function optimize(loc,wps,opt){
 }
 
 /* ---------- UI ---------- */
-var S={loc:null,wps:[],bus:true,pos:{},bgOn:true},sel=null,open=false,H=null,BG=null,AL=false;
+var S={loc:null,wps:[],bus:true,bgOn:true},sel=null,open=false,H=null,BG=null;
 var view={s:1,tx:0,ty:0},svg,gRoot,els={},pts={},gest={};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function $(q){return document.querySelector(q);}
 function fmtMin(m){m=Math.round(m);return m<60?m+' Min.':Math.floor(m/60)+' Std. '+(m%60?(m%60)+' Min.':'');}
-function persist(){if(H&&H.save)H.save({loc:S.loc,wps:S.wps,bus:S.bus,pp:S.pos,bg:S.bgOn});}
+function persist(){if(H&&H.save)H.save({loc:S.loc,wps:S.wps,bus:S.bus,bg:S.bgOn});}
 /* Landschaftsbild (vom Nutzer geladen, bleibt nur auf dem Gerät in IndexedDB) */
 function idb(mode,fn){return new Promise(function(res,rej){try{var q=indexedDB.open('laax-bg',1);q.onupgradeneeded=function(){q.result.createObjectStore('k');};q.onerror=function(){rej(q.error);};q.onsuccess=function(){var tx=q.result.transaction('k',mode),st=tx.objectStore('k'),r=fn(st);tx.oncomplete=function(){res(r&&r.result);};tx.onerror=function(){rej(tx.error);};};}catch(x){rej(x);}});}
 function bgLoad(){return idb('readonly',function(st){return st.get('bg');}).then(function(v){BG=v&&v.url?v:null;}).catch(function(){BG=null;});}
@@ -264,7 +264,7 @@ var CSS='.lx{position:fixed;inset:0;z-index:80;background:#090d0f;display:flex;f
 +'.lxst .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700}.lxst .up{background:rgba(255,222,0,.16);color:#ffde00}.lxst .dn{background:rgba(111,183,233,.18);color:#8fd0ff}.lxst .bs{background:rgba(255,255,255,.1)}.lxst .mk .ic{background:var(--teal,#00f19f);color:#03150e}'
 +'.lxst .t{flex:1;min-width:0}.lxst .t small{display:block;color:var(--muted,#8aa1ad);font-size:12px;margin-top:1px}'
 +'.lxtot{font:700 15px var(--font-display,inherit);letter-spacing:.02em}.lxwarn{font-size:13px;color:#ffb37a;line-height:1.4}.lxnote{font-size:11.5px;color:var(--faint,#5c717c);line-height:1.45}'
-+'.lxfl{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair,rgba(255,255,255,.14));background:rgba(255,255,255,.07);font:600 13.5px var(--font-body,inherit)}.lxal .lxm{box-shadow:inset 0 0 0 3px #ff9f43}'
++'.lxfl{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--hair,rgba(255,255,255,.14));background:rgba(255,255,255,.07);font:600 13.5px var(--font-body,inherit)}'
 +'.lxsw{display:flex;align-items:center;gap:10px;font-size:13.5px}.lxsw input{width:20px;height:20px;accent-color:#00f19f}';
 
 function build(){
@@ -274,7 +274,7 @@ function build(){
   d.innerHTML='<div class="lxh"><h2>Laax Pistenplan<small>Schema · Lifte nur bergauf, Pisten nur bergab</small></h2><button type="button" class="lxx" data-lxclose aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
    +'<div class="lxm" id="lxm"><svg id="lxsvg" xmlns="http://www.w3.org/2000/svg"><g id="lxg"></g></svg>'
    +'<div class="lxc"><button type="button" data-lxz="1" aria-label="Vergrößern">+</button><button type="button" data-lxz="-1" aria-label="Verkleinern">−</button><button type="button" data-lxfit aria-label="Alles zeigen">⌂</button></div>'
-   +'<div class="lxl"><span><i style="border-color:#ffde00;border-top-style:dashed"></i>Lift ↑</span><span><i style="border-color:#6fb7e9"></i>Piste ↓</span><span><i style="border-color:#00f19f"></i>Deine Wahl</span></div></div>'
+   +'<div class="lxl"><span><i style="border-color:#ffde00;border-top-style:dashed"></i>Lift ↑</span><span><i style="border-color:#2aa5f5"></i>leicht</span><span><i style="border-color:#ff3b2f"></i>mittel</span><span><i style="border-color:#111;box-shadow:0 0 0 1px #888"></i>schwer</span><span><i style="border-color:#00f19f"></i>Deine Wahl</span></div></div>'
    +'<div class="lxp" id="lxp"></div>';
   document.body.appendChild(d);
   svg=$('#lxsvg');gRoot=$('#lxg');
@@ -309,11 +309,11 @@ function drawMap(){
     var o=NODE[n[0]];
     nodes+='<g class="lxn" data-n="'+o.id+'"><circle r="7" class="lxc0"/><text x="11" y="4" class="lxnt" data-mj="'+(MAJOR[o.id]?1:0)+'">'+esc(o.name.replace(' (Talstation)',''))+'<tspan class="lxne" dx="4">'+o.elev+(o.est?'*':'')+'</tspan></text><circle r="15" fill="transparent" data-lxn="'+o.id+'"/></g>';
   });
-  var br=(BG&&S.bgOn)?bgRect():null,bgh=br?'<image href="'+BG.url+'" x="'+br.x.toFixed(1)+'" y="'+br.y.toFixed(1)+'" width="'+br.w.toFixed(1)+'" height="'+br.h.toFixed(1)+'" preserveAspectRatio="none" class="lxbg"/>':'';
+  var br=(BG&&S.bgOn)?bgRect():null,bgh=br?'<image href="'+BG.url+'" x="'+br.x.toFixed(1)+'" y="'+br.y.toFixed(1)+'" width="'+br.w.toFixed(1)+'" height="'+br.h.toFixed(1)+'" preserveAspectRatio="none" class="lxbg"/><image href="laax-pisten.png" x="0" y="'+(380*PK/2).toFixed(0)+'" width="'+(1200*PK).toFixed(0)+'" height="'+(500*PK).toFixed(0)+'" preserveAspectRatio="none" class="lxpv"/>':'';
   gRoot.innerHTML='<style>.lxe{stroke-linecap:round}.lxe.piste{stroke:#6fb7e9;stroke-width:2.4;opacity:.8}.lxe.lift{stroke:#ffde00;stroke-width:2.2;stroke-dasharray:7 5;opacity:.9}'
     +'.lxe.mk{stroke:#00f19f!important;stroke-width:5!important;opacity:1!important;stroke-dasharray:none!important}.lxe.rt{stroke:#fff!important;stroke-width:6!important;opacity:.95!important}.lxe.sl{filter:drop-shadow(0 0 3px #fff)}'
     +'.lxar.piste{fill:#6fb7e9}.lxar.lift{fill:#ffde00}.lxel{font:600 10px system-ui,sans-serif;fill:#cfe6f5;paint-order:stroke;stroke:#0b1115;stroke-width:3px}'
-    +'.lxc0{fill:#0b1115;stroke:#cfd9de;stroke-width:2}.lxn.loc .lxc0{fill:#ff4d6d;stroke:#fff}.lxn.dst .lxc0{fill:#00f19f;stroke:#fff}.lxn.sl .lxc0{stroke:#00f19f;stroke-width:3}.lxbg{filter:brightness(.8) saturate(.95)}.lxal .lxc0{fill:#ff9f43}'
+    +'.lxc0{fill:#0b1115;stroke:#cfd9de;stroke-width:2}.lxn.loc .lxc0{fill:#ff4d6d;stroke:#fff}.lxn.dst .lxc0{fill:#00f19f;stroke:#fff}.lxn.sl .lxc0{stroke:#00f19f;stroke-width:3}.lxbg{filter:brightness(.8) saturate(.95)}.lxpv{pointer-events:none}.lxpn .lxe.piste:not(.mk):not(.rt):not(.sl){stroke:#fff;stroke-width:1.4;opacity:.38;stroke-dasharray:2 5}'
     +'.lxnt{font:600 11px system-ui,sans-serif;fill:#f3f7f9;paint-order:stroke;stroke:#0b1115;stroke-width:3.5px}.lxne{font-weight:500;fill:#8aa1ad}</style>'
     +''+bgh+'<g id="lxlines">'+lines+'</g><g id="lxmarks">'+marks+'</g><g id="lxhits">'+hits+'</g><g id="lxnodes">'+nodes+'</g>';
   /* Elemente merken */
@@ -360,7 +360,7 @@ function zoomAt(f,cx,cy){
 function bind(){
   var root=$('#lx');
   root.addEventListener('click',function(e){
-    var t=e.target.closest('[data-lxclose],[data-lxz],[data-lxfit],[data-lxset],[data-lxadd],[data-lxdel],[data-lxopt],[data-lxclr],[data-lxsel],[data-lxbus],[data-lxalign],[data-lxreset],[data-lxbgclr]');
+    var t=e.target.closest('[data-lxclose],[data-lxz],[data-lxfit],[data-lxset],[data-lxadd],[data-lxdel],[data-lxopt],[data-lxclr],[data-lxsel],[data-lxbus],[data-lxbgclr]');
     if(!t)return;
     if(t.hasAttribute('data-lxclose'))return close();
     if(t.dataset.lxz){var r=svg.getBoundingClientRect();return zoomAt(t.dataset.lxz==='1'?1.5:1/1.5,r.width/2,r.height/2);}
@@ -370,14 +370,12 @@ function bind(){
     if(t.dataset.lxdel){S.wps.splice(parseInt(t.dataset.lxdel,10),1);persist();paint();return;}
     if(t.hasAttribute('data-lxopt')){S.wps=optimize(S.loc,S.wps,{bus:S.bus});persist();paint();return;}
     if(t.hasAttribute('data-lxclr')){S.wps=[];persist();paint();return;}
-    if(t.hasAttribute('data-lxalign')){AL=!AL;paint();return;}
-    if(t.hasAttribute('data-lxreset')){S.pos={};applyLayout();persist();redraw();paint();return;}
-    if(t.hasAttribute('data-lxbgclr')){BG=null;AL=false;applyLayout();idb('readwrite',function(st){return st.delete('bg');}).catch(function(){});redraw();paint();fit();return;}
+    if(t.hasAttribute('data-lxbgclr')){BG=null;applyLayout();idb('readwrite',function(st){return st.delete('bg');}).catch(function(){});redraw();paint();fit();return;}
   });
   root.addEventListener('change',function(e){
     if(e.target.id==='lxloc'){S.loc=e.target.value;persist();paint();}
     if(e.target.id==='lxbus'){S.bus=e.target.checked;persist();paint();}
-    if(e.target.id==='lxbgon'){S.bgOn=e.target.checked;if(!S.bgOn)AL=false;applyLayout();persist();redraw();paint();fit();}
+    if(e.target.id==='lxbgon'){S.bgOn=e.target.checked;applyLayout();persist();redraw();paint();fit();}
     if(e.target.id==='lxfile'&&e.target.files&&e.target.files[0]){
       bgFile(e.target.files[0]).then(function(b){BG=b;S.bgOn=true;applyLayout();persist();return idb('readwrite',function(st){return st.put(b,'bg');}).catch(function(){});}).then(function(){redraw();paint();fit();}).catch(function(){});
       e.target.value='';
@@ -388,18 +386,11 @@ function bind(){
   svg.addEventListener('pointerdown',function(e){
     try{svg.setPointerCapture(e.pointerId);}catch(x){}
     gest[e.pointerId]={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:Date.now()};
-    if(AL&&!gest.n){var rr=svg.getBoundingClientRect(),hh=hitTest(e.clientX-rr.left,e.clientY-rr.top);if(hh&&hh.k==='n'){gest.drag=hh.id;gest.dpid=e.pointerId;}}
     gest.n=(gest.n||0)+1;gest.moved=false;if(gest.n>1)gest.multi=true;
   });
   svg.addEventListener('pointermove',function(e){
     var p=gest[e.pointerId];if(!p)return;
-    if(gest.drag&&gest.dpid===e.pointerId){
-      var rr=svg.getBoundingClientRect(),n=NODE[gest.drag];
-      if(Math.abs(e.clientX-p.x0)+Math.abs(e.clientY-p.y0)>6)gest.moved=true;
-      if(gest.moved){n.x=(e.clientX-rr.left-view.tx)/view.s;n.y=(e.clientY-rr.top-view.ty)/view.s;redraw();}
-      return;
-    }
-    var ids=Object.keys(gest).filter(function(k){return k!=='n'&&k!=='moved'&&k!=='multi'&&k!=='drag'&&k!=='dpid';});
+    var ids=Object.keys(gest).filter(function(k){return k!=='n'&&k!=='moved'&&k!=='multi';});
     if(ids.length>=2){
       var a=gest[ids[0]],b=gest[ids[1]],od=Math.hypot(a.x-b.x,a.y-b.y),omx=(a.x+b.x)/2,omy=(a.y+b.y)/2;
       p.x=e.clientX;p.y=e.clientY;
@@ -416,7 +407,6 @@ function bind(){
   function up(e){
     var p=gest[e.pointerId];if(!p)return;
     delete gest[e.pointerId];gest.n=Math.max(0,(gest.n||1)-1);
-    if(gest.drag&&gest.dpid===e.pointerId){var dn=NODE[gest.drag];if(gest.moved){S.pos[gest.drag]=[Math.round(dn.x),Math.round(dn.y)];persist();}else{sel={k:'n',id:gest.drag};paint();}gest.drag=null;if(gest.n===0){gest.multi=false;gest.moved=false;}return;}
     if(e.type==='pointerup'&&!gest.moved&&!gest.multi&&Date.now()-p.t<600){
       var r=svg.getBoundingClientRect();
       sel=hitTest(e.clientX-r.left,e.clientY-r.top);
@@ -429,7 +419,7 @@ function bind(){
 
 /* Auswahl, Route und Panel zeichnen */
 function paint(mapOnly){
-  var lr=document.getElementById('lx');if(lr)lr.classList.toggle('lxal',AL);
+  var lr=document.getElementById('lx');if(lr)lr.classList.toggle('lxpn',usePano());
   /* Markierungen auf der Karte */
   var res=plan(S.loc||'laax',S.wps,{bus:S.bus}),routeE={},markE={};
   if(S.loc&&res.ok)res.steps.forEach(function(s){routeE[s.e.id]=1;});
@@ -444,11 +434,10 @@ function paint(mapOnly){
   var h='<div class="lxcard"><span class="label">Dein Standort</span><div class="lxloc"><select id="lxloc" aria-label="Standort">'+(S.loc?'':'<option value="" selected>Wo bist du?</option>')+opts+'</select></div></div>';
   /* Landschaftskarte */
   h+='<div class="lxcard"><span class="label">Landschaftskarte</span>';
-  if(!BG)h+='<div class="lxnote">Lade ein Foto vom Panorama-Pistenplan als Hintergrund. Es bleibt nur auf deinem Gerät gespeichert.</div><div class="lxb"><label class="lxfl">Bild wählen<input type="file" id="lxfile" accept="image/*" hidden></label></div>';
+  if(!BG)h+='<div class="lxnote">Lade das leere Panorama-Bild als Hintergrund. Es bleibt nur auf deinem Gerät gespeichert.</div><div class="lxb"><label class="lxfl">Bild wählen<input type="file" id="lxfile" accept="image/*" hidden></label></div>';
   else{
-    h+='<label class="lxsw"><input type="checkbox" id="lxbgon"'+(S.bgOn?' checked':'')+'>Hintergrundbild anzeigen</label>';
-    h+='<div class="lxb"><button type="button" data-lxalign class="'+(AL?'pri':'')+'">'+(AL?'Fertig':'Orte ausrichten')+'</button>'+(Object.keys(S.pos).length?'<button type="button" data-lxreset>Orte zurücksetzen</button>':'')+'<label class="lxfl">Anderes Bild<input type="file" id="lxfile" accept="image/*" hidden></label><button type="button" data-lxbgclr>Bild entfernen</button></div>';
-    if(AL)h+='<div class="lxnote">Ausrichten: Die Orte sind schon auf dem Bild platziert. Falls einer daneben liegt, ziehe ihn an die richtige Stelle. Die Pisten und Lifte folgen automatisch. Mit zwei Fingern zoomst du.</div>';
+    h+='<label class="lxsw"><input type="checkbox" id="lxbgon"'+(S.bgOn?' checked':'')+'>Hintergrundbild und Pistenfarben anzeigen</label>';
+    h+='<div class="lxb"><label class="lxfl">Anderes Bild<input type="file" id="lxfile" accept="image/*" hidden></label><button type="button" data-lxbgclr>Bild entfernen</button></div>';
   }
   h+='</div>';
   /* Auswahl */
@@ -508,7 +497,7 @@ function openMap(){
 function close(){var r=$('#lx');if(r)r.hidden=true;open=false;document.body.style.overflow='';}
 
 window.Laax={
-  init:function(h){H=h;var o=(h&&h.load&&h.load())||{};S.loc=o.loc&&NODE[o.loc]?o.loc:null;S.wps=(o.wps||[]).filter(function(w){return w&&((w.t==='e'&&EB[w.id]&&EB[w.id].kind==='piste')||(w.t==='n'&&NODE[w.id]));});S.bus=o.bus!==false;S.bgOn=o.bg!==false;S.pos={};if(o.pp)Object.keys(o.pp).forEach(function(i){var q=o.pp[i];if(NODE[i]&&q&&isFinite(q[0])&&isFinite(q[1]))S.pos[i]=[q[0],q[1]];});applyLayout();},
+  init:function(h){H=h;var o=(h&&h.load&&h.load())||{};S.loc=o.loc&&NODE[o.loc]?o.loc:null;S.wps=(o.wps||[]).filter(function(w){return w&&((w.t==='e'&&EB[w.id]&&EB[w.id].kind==='piste')||(w.t==='n'&&NODE[w.id]));});S.bus=o.bus!==false;S.bgOn=o.bg!==false;applyLayout();},
   open:openMap,close:close,isOpen:function(){return open;},
   _data:{NODE:NODE,EDGES:EDGES,EB:EB,plan:plan,dijkstra:dijkstra,optimize:optimize},_view:function(){return view;}
 };
