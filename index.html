@@ -109,6 +109,11 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .tdl li.done .tk{background:var(--green);border-color:var(--green);color:#03150e}
 .tdl .tt{flex:1;min-width:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere;padding:4px 0}
 .tdl li.done .tt{color:var(--faint);text-decoration:line-through}
+.lxbtn{width:100%;display:flex;align-items:center;gap:14px;padding:14px 16px;margin-top:4px;text-align:left;color:inherit;font:inherit}
+.lxbtn:active{transform:scale(.985)}
+.lxi{flex:none;width:46px;height:46px;border-radius:14px;background:rgba(0,241,159,.14);color:var(--teal);display:grid;place-items:center}
+.lxt{flex:1;min-width:0}.lxt b{display:block;font-size:16px}.lxt small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.lxg{flex:none;font-size:26px;color:var(--faint)}
 .sks{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 6px;text-align:center;margin-top:4px}
 .sks b{display:block;font:700 26px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
 .sks span{display:block;margin-top:4px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -787,6 +792,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
 <script src="health.js"></script>
 <script src="figs.js"></script>
+<script src="laax.js"></script>
 <script>
 (function(){
   var DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
@@ -901,7 +907,8 @@ body{overscroll-behavior:none;touch-action:manipulation}
   }
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 
-  var state=load();save();   /* Migrationen und Startplan sofort festschreiben */
+  var state=load();save();
+  if(window.Laax)Laax.init({load:function(){return state.laax;},save:function(o){state.laax=o;save();}});   /* Migrationen und Startplan sofort festschreiben */
   /* Sport / Health (health.js) */
   var habitTabsHTML=null;
   Health.init({
@@ -1267,7 +1274,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     var L=state.ski.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1);});
     var hm=0,km=0,best=0,places={};
     L.forEach(function(x){hm+=x.hm||0;km+=x.km||0;if((x.hm||0)>best)best=x.hm;if(x.place)places[x.place.trim().toLowerCase()]=1;});
-    var h='';
+    var h='<button type="button" class="card lxbtn" data-laax><span class="lxi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19.5l6.5-11 4 6.5 2.5-4 5 8.5z"/><path d="M12 4v3M9.5 5.5h5"/></svg></span><span class="lxt"><b>Pistenplan Laax</b><small>Flims · Laax · Falera: Pisten markieren, Route vom Standort planen</small></span><span class="lxg" aria-hidden="true">›</span></button>';
     h+='<div class="card sks"><div><b>'+L.length+'</b><span>Skitage</span></div><div><b>'+skFmt(hm)+'</b><span>Höhenmeter</span></div><div><b>'+skFmt(km,1)+'</b><span>Kilometer</span></div><div><b>'+skFmt(best)+'</b><span>Bester Tag</span></div></div>';
     h+='<form class="card skf" id="skForm" autocomplete="off"><div><label class="label" for="skPlace">Wo?</label><input id="skPlace" type="text" maxlength="60" placeholder="z. B. Zermatt" value="'+esc(skD.place)+'"></div>'
       +'<div class="r3"><div><label class="label" for="skDate">Datum</label><input id="skDate" type="date" value="'+esc(skD.date||todayKey)+'"></div>'
@@ -2127,7 +2134,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   var EDGE_W=32;
   (function(){
     var pn=$('#drpanel'),bg=$('#drbg'),d=$('#drawer'),E=null;
-    function blocked(){return D.open||Health.open()||!$('#sheet').hidden||!$('#hv').hidden||!$('#kr').hidden||!$('#kh').hidden||!d.hidden||RO.drag;}
+    function blocked(){return D.open||Health.open()||!$('#sheet').hidden||!$('#hv').hidden||!$('#kr').hidden||!$('#kh').hidden||!d.hidden||RO.drag||(window.Laax&&Laax.isOpen());}
     document.addEventListener('touchstart',function(e){
       E=null;
       if(e.touches.length!==1||blocked())return;
@@ -2351,7 +2358,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas],[data-kpb],[data-ktgo],[data-ktreset],[data-ktimer],[data-kmv],[data-klk],[data-kauto],[data-skdel]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas],[data-kpb],[data-ktgo],[data-ktreset],[data-ktimer],[data-kmv],[data-klk],[data-kauto],[data-skdel],[data-laax]');
     if(!t)return;
     if(t.hasAttribute('data-kpb')){KPB=!KPB;render();return;}
     if(t.hasAttribute('data-ktreset')){ktReset();krPaint();return;}
@@ -2444,6 +2451,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     else if(t.hasAttribute('data-bdone')){var b0=state.better.days[todayKey];if(b0){b0.done=true;state.better.goals=state.better.goals.filter(function(x){return x.id!==b0.id;});save();render();}}
     else if(t.hasAttribute('data-bundo')){var b1=state.better.days[todayKey];if(b1){b1.done=false;if(b1.id&&state.better.goals.length<3&&!state.better.goals.some(function(x){return x.id===b1.id;}))state.better.goals.unshift({id:b1.id,text:b1.text});save();render();}}
     else if(t.dataset.bdel){var bid=t.dataset.bdel;state.better.goals=state.better.goals.filter(function(x){return x.id!==bid;});var b2=state.better.days[todayKey];if(b2&&!b2.done&&b2.id===bid)delete state.better.days[todayKey];save();render();}
+    else if(t.hasAttribute('data-laax')){if(window.Laax)Laax.open();}
     else if(t.dataset.skdel){state.ski=state.ski.filter(function(x){return x.id!==t.dataset.skdel;});save();render();}
     else if(t.dataset.ndel){state.notes=state.notes.filter(function(x){return x.id!==t.dataset.ndel;});save();render();}
     else if(t.id==='editBtn'){editing=!editing;render();}
@@ -2529,6 +2537,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     save();closeSheet();render();
   });
   document.addEventListener('keydown',function(e){
+    if(window.Laax&&Laax.isOpen()){if(e.key==='Escape')Laax.close();return;}
     if(!$('#hv').hidden){if(e.key==='Escape')closeHv();return;}
     if(!$('#kh').hidden){if(e.key==='Escape')closeKh();return;}
     if(!$('#kr').hidden){if(e.key==='Escape')closeKr();return;}
@@ -2730,7 +2739,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   }
   document.addEventListener('touchstart',function(e){
     P.on=false;
-    if(P.busy||D.open||Health.open()||!$('#sheet').hidden||!$('#hv').hidden||!$('#kr').hidden||!$('#kh').hidden||!$('#drawer').hidden||e.touches.length!==1)return;
+    if(P.busy||D.open||Health.open()||!$('#sheet').hidden||!$('#hv').hidden||!$('#kr').hidden||!$('#kh').hidden||!$('#drawer').hidden||(window.Laax&&Laax.isOpen())||e.touches.length!==1)return;
     if((window.scrollY||document.documentElement.scrollTop)>0)return;
     P.on=true;P.act=false;P.y0=e.touches[0].clientY;P.x0=e.touches[0].clientX;
   },{passive:true});
