@@ -135,6 +135,15 @@ var MAJOR={laax:1,flims:1,falera:1,crap_sogn_gion:1,crap_masegn:1,vorab:1,vorab_
 /* ---------- Graph ---------- */
 var NODE={},EDGES=[],EB={};
 NODES.forEach(function(n){NODE[n[0]]={id:n[0],name:n[1],elev:n[2],x:n[3]*KX+40,y:(3060-n[2])*KY+30,est:!!n[4]};NODE[n[0]].x0=NODE[n[0]].x;NODE[n[0]].y0=NODE[n[0]].y;});
+/* Lage der Stationen im Panorama-Bild (Pixel im 1200x788-Bild, abgeglichen mit der LAAX-App-Ansicht) */
+var PANO={"falera":[281,612],"curnius":[433,538],"muletg":[520,514],"laax":[600,605],"alp_dado":[252,470],"larnags":[591,583],"treis_palas":[261,402],"crap_masegn":[258,345],"crap_lift_tal":[348,439],"crap_lift_top":[378,427],"lavadinas":[153,382],"fuorcla_sagogn":[282,287],"fuorcla":[390,354],"crap_sogn_gion":[423,426],"sogn_martin":[508,372],"crest_la_siala":[353,389],"plaun":[569,456],"vorab":[469,288],"scansinas":[595,412],"vorab_gletscher":[318,238],"nagens":[709,366],"la_siala":[604,249],"flims":[806,576],"mutta_rodunda":[640,304],"flims_waldhaus":[713,613],"grauberg":[760,361],"startgels":[759,447],"punt_gronda":[720,586],"foppa":[792,503],"spalegna_base":[775,550],"spalegna_top":[744,520],"naraus":[838,486]};
+var PK=2;
+Object.keys(PANO).forEach(function(i){if(NODE[i]){NODE[i].px=PANO[i][0]*PK;NODE[i].py=PANO[i][1]*PK;}});
+function usePano(){return !!(BG&&S.bgOn);}
+function applyLayout(){
+  var pn=usePano();
+  Object.keys(NODE).forEach(function(i){var n=NODE[i],q=pn?(S.pos[i]||[n.px,n.py]):[n.x0,n.y0];n.x=q[0];n.y=q[1];});
+}
 function pushE(e){EDGES.push(e);EB[e.id]=e;}
 LIFTS.forEach(function(l){
   pushE({id:l[0],kind:'lift',name:l[1],from:l[2],to:l[3],type:l[4],len:l[5],cost:l[5]/SPEED[l[4]]/60+WAIT[l[4]]});
@@ -218,7 +227,7 @@ var view={s:1,tx:0,ty:0},svg,gRoot,els={},pts={},gest={};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function $(q){return document.querySelector(q);}
 function fmtMin(m){m=Math.round(m);return m<60?m+' Min.':Math.floor(m/60)+' Std. '+(m%60?(m%60)+' Min.':'');}
-function persist(){if(H&&H.save)H.save({loc:S.loc,wps:S.wps,bus:S.bus,pos:S.pos,bg:S.bgOn});}
+function persist(){if(H&&H.save)H.save({loc:S.loc,wps:S.wps,bus:S.bus,pp:S.pos,bg:S.bgOn});}
 /* Landschaftsbild (vom Nutzer geladen, bleibt nur auf dem Gerät in IndexedDB) */
 function idb(mode,fn){return new Promise(function(res,rej){try{var q=indexedDB.open('laax-bg',1);q.onupgradeneeded=function(){q.result.createObjectStore('k');};q.onerror=function(){rej(q.error);};q.onsuccess=function(){var tx=q.result.transaction('k',mode),st=tx.objectStore('k'),r=fn(st);tx.oncomplete=function(){res(r&&r.result);};tx.onerror=function(){rej(tx.error);};};}catch(x){rej(x);}});}
 function bgLoad(){return idb('readonly',function(st){return st.get('bg');}).then(function(v){BG=v&&v.url?v:null;}).catch(function(){BG=null;});}
@@ -231,10 +240,7 @@ function bgFile(f){
 }
 function bgRect(){
   if(!BG)return null;
-  var minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
-  Object.keys(NODE).forEach(function(i){var n=NODE[i];minx=Math.min(minx,n.x0);maxx=Math.max(maxx,n.x0);miny=Math.min(miny,n.y0);maxy=Math.max(maxy,n.y0);});
-  var w=maxx-minx+260,h=w*BG.h/BG.w;
-  return {x:minx-70,y:(miny+maxy)/2-h/2,w:w,h:h};
+  var w=1200*PK;return {x:0,y:0,w:w,h:w*BG.h/BG.w};
 }
 function nodeName(id){return NODE[id].name;}
 function wpName(w){return w.t==='e'?EB[w.id].name+' · '+nodeName(EB[w.id].from).replace(/ \(Talstation\)/,'')+' → '+nodeName(EB[w.id].to).replace(/ \(Talstation\)/,''):'Ziel: '+nodeName(w.id);}
@@ -284,7 +290,7 @@ function drawMap(){
   Object.keys(groups).forEach(function(k){
     var g=groups[k];
     g.forEach(function(e,i){
-      var a=NODE[e.from],b=NODE[e.to],off=(i-(g.length-1)/2)*26;
+      var a=NODE[e.from],b=NODE[e.to],off=(i-(g.length-1)/2)*(usePano()?40:26);
       var dx=b.x-a.x,dy=b.y-a.y,len=Math.sqrt(dx*dx+dy*dy)||1,nx=-dy/len,ny=dx/len;
       var cx=(a.x+b.x)/2+nx*off,cy=(a.y+b.y)/2+ny*off;
       var d='M'+a.x.toFixed(1)+' '+a.y.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+b.x.toFixed(1)+' '+b.y.toFixed(1);
@@ -307,7 +313,7 @@ function drawMap(){
   gRoot.innerHTML='<style>.lxe{stroke-linecap:round}.lxe.piste{stroke:#6fb7e9;stroke-width:2.4;opacity:.8}.lxe.lift{stroke:#ffde00;stroke-width:2.2;stroke-dasharray:7 5;opacity:.9}'
     +'.lxe.mk{stroke:#00f19f!important;stroke-width:5!important;opacity:1!important;stroke-dasharray:none!important}.lxe.rt{stroke:#fff!important;stroke-width:6!important;opacity:.95!important}.lxe.sl{filter:drop-shadow(0 0 3px #fff)}'
     +'.lxar.piste{fill:#6fb7e9}.lxar.lift{fill:#ffde00}.lxel{font:600 10px system-ui,sans-serif;fill:#cfe6f5;paint-order:stroke;stroke:#0b1115;stroke-width:3px}'
-    +'.lxc0{fill:#0b1115;stroke:#cfd9de;stroke-width:2}.lxn.loc .lxc0{fill:#ff4d6d;stroke:#fff}.lxn.dst .lxc0{fill:#00f19f;stroke:#fff}.lxn.sl .lxc0{stroke:#00f19f;stroke-width:3}.lxbg{filter:brightness(.62) saturate(.9)}.lxal .lxc0{fill:#ff9f43}'
+    +'.lxc0{fill:#0b1115;stroke:#cfd9de;stroke-width:2}.lxn.loc .lxc0{fill:#ff4d6d;stroke:#fff}.lxn.dst .lxc0{fill:#00f19f;stroke:#fff}.lxn.sl .lxc0{stroke:#00f19f;stroke-width:3}.lxbg{filter:brightness(.8) saturate(.95)}.lxal .lxc0{fill:#ff9f43}'
     +'.lxnt{font:600 11px system-ui,sans-serif;fill:#f3f7f9;paint-order:stroke;stroke:#0b1115;stroke-width:3.5px}.lxne{font-weight:500;fill:#8aa1ad}</style>'
     +''+bgh+'<g id="lxlines">'+lines+'</g><g id="lxmarks">'+marks+'</g><g id="lxhits">'+hits+'</g><g id="lxnodes">'+nodes+'</g>';
   /* Elemente merken */
@@ -343,7 +349,6 @@ function applyView(){
 function fit(){
   var r=svg.getBoundingClientRect(),minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
   Object.keys(NODE).forEach(function(i){var n=NODE[i];minx=Math.min(minx,n.x);maxx=Math.max(maxx,n.x);miny=Math.min(miny,n.y);maxy=Math.max(maxy,n.y);});
-  var br=(BG&&S.bgOn)?bgRect():null;if(br){minx=br.x+30;maxx=br.x+br.w-290;miny=br.y+40;maxy=br.y+br.h-80;}
   var w=maxx-minx+320,h=maxy-miny+120,s=Math.min((r.width||360)/w,(r.height||300)/h);
   view.s=s;view.tx=(r.width-w*s)/2-(minx-30)*s;view.ty=(r.height-h*s)/2-(miny-40)*s;
   applyView();
@@ -366,15 +371,15 @@ function bind(){
     if(t.hasAttribute('data-lxopt')){S.wps=optimize(S.loc,S.wps,{bus:S.bus});persist();paint();return;}
     if(t.hasAttribute('data-lxclr')){S.wps=[];persist();paint();return;}
     if(t.hasAttribute('data-lxalign')){AL=!AL;paint();return;}
-    if(t.hasAttribute('data-lxreset')){S.pos={};Object.keys(NODE).forEach(function(i){NODE[i].x=NODE[i].x0;NODE[i].y=NODE[i].y0;});persist();redraw();paint();return;}
-    if(t.hasAttribute('data-lxbgclr')){BG=null;AL=false;idb('readwrite',function(st){return st.delete('bg');}).catch(function(){});redraw();paint();fit();return;}
+    if(t.hasAttribute('data-lxreset')){S.pos={};applyLayout();persist();redraw();paint();return;}
+    if(t.hasAttribute('data-lxbgclr')){BG=null;AL=false;applyLayout();idb('readwrite',function(st){return st.delete('bg');}).catch(function(){});redraw();paint();fit();return;}
   });
   root.addEventListener('change',function(e){
     if(e.target.id==='lxloc'){S.loc=e.target.value;persist();paint();}
     if(e.target.id==='lxbus'){S.bus=e.target.checked;persist();paint();}
-    if(e.target.id==='lxbgon'){S.bgOn=e.target.checked;persist();redraw();paint();fit();}
+    if(e.target.id==='lxbgon'){S.bgOn=e.target.checked;if(!S.bgOn)AL=false;applyLayout();persist();redraw();paint();fit();}
     if(e.target.id==='lxfile'&&e.target.files&&e.target.files[0]){
-      bgFile(e.target.files[0]).then(function(b){BG=b;S.bgOn=true;persist();return idb('readwrite',function(st){return st.put(b,'bg');}).catch(function(){});}).then(function(){redraw();paint();fit();}).catch(function(){});
+      bgFile(e.target.files[0]).then(function(b){BG=b;S.bgOn=true;applyLayout();persist();return idb('readwrite',function(st){return st.put(b,'bg');}).catch(function(){});}).then(function(){redraw();paint();fit();}).catch(function(){});
       e.target.value='';
     }
   });
@@ -443,7 +448,7 @@ function paint(mapOnly){
   else{
     h+='<label class="lxsw"><input type="checkbox" id="lxbgon"'+(S.bgOn?' checked':'')+'>Hintergrundbild anzeigen</label>';
     h+='<div class="lxb"><button type="button" data-lxalign class="'+(AL?'pri':'')+'">'+(AL?'Fertig':'Orte ausrichten')+'</button>'+(Object.keys(S.pos).length?'<button type="button" data-lxreset>Orte zurücksetzen</button>':'')+'<label class="lxfl">Anderes Bild<input type="file" id="lxfile" accept="image/*" hidden></label><button type="button" data-lxbgclr>Bild entfernen</button></div>';
-    if(AL)h+='<div class="lxnote">Ausrichten: Ziehe die Orte auf die passende Stelle im Bild. Die Pisten und Lifte folgen automatisch. Mit zwei Fingern zoomst du.</div>';
+    if(AL)h+='<div class="lxnote">Ausrichten: Die Orte sind schon auf dem Bild platziert. Falls einer daneben liegt, ziehe ihn an die richtige Stelle. Die Pisten und Lifte folgen automatisch. Mit zwei Fingern zoomst du.</div>';
   }
   h+='</div>';
   /* Auswahl */
@@ -498,12 +503,12 @@ function openMap(){
   var r=$('#lx');r.hidden=false;open=true;document.body.style.overflow='hidden';
   paint();
   requestAnimationFrame(function(){fit();});
-  bgLoad().then(function(){if(BG){redraw();paint();fit();}});
+  bgLoad().then(function(){if(BG){applyLayout();redraw();paint();fit();}});
 }
 function close(){var r=$('#lx');if(r)r.hidden=true;open=false;document.body.style.overflow='';}
 
 window.Laax={
-  init:function(h){H=h;var o=(h&&h.load&&h.load())||{};S.loc=o.loc&&NODE[o.loc]?o.loc:null;S.wps=(o.wps||[]).filter(function(w){return w&&((w.t==='e'&&EB[w.id]&&EB[w.id].kind==='piste')||(w.t==='n'&&NODE[w.id]));});S.bus=o.bus!==false;S.bgOn=o.bg!==false;S.pos={};if(o.pos)Object.keys(o.pos).forEach(function(i){var q=o.pos[i];if(NODE[i]&&q&&isFinite(q[0])&&isFinite(q[1])){S.pos[i]=[q[0],q[1]];NODE[i].x=q[0];NODE[i].y=q[1];}});},
+  init:function(h){H=h;var o=(h&&h.load&&h.load())||{};S.loc=o.loc&&NODE[o.loc]?o.loc:null;S.wps=(o.wps||[]).filter(function(w){return w&&((w.t==='e'&&EB[w.id]&&EB[w.id].kind==='piste')||(w.t==='n'&&NODE[w.id]));});S.bus=o.bus!==false;S.bgOn=o.bg!==false;S.pos={};if(o.pp)Object.keys(o.pp).forEach(function(i){var q=o.pp[i];if(NODE[i]&&q&&isFinite(q[0])&&isFinite(q[1]))S.pos[i]=[q[0],q[1]];});applyLayout();},
   open:openMap,close:close,isOpen:function(){return open;},
   _data:{NODE:NODE,EDGES:EDGES,EB:EB,plan:plan,dijkstra:dijkstra,optimize:optimize},_view:function(){return view;}
 };
