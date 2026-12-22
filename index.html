@@ -109,6 +109,27 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .tdl li.done .tk{background:var(--green);border-color:var(--green);color:#03150e}
 .tdl .tt{flex:1;min-width:0;font-size:16px;line-height:1.35;overflow-wrap:anywhere;padding:4px 0}
 .tdl li.done .tt{color:var(--faint);text-decoration:line-through}
+.sks{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 6px;text-align:center;margin-top:4px}
+.sks b{display:block;font:700 26px/1.1 var(--font-display);font-variant-numeric:tabular-nums}
+.sks span{display:block;margin-top:4px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.skf{padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0 18px}
+.skf>*,.skf .r3>*{min-width:0}
+.skf label{margin:0 0 4px;font-size:10px}
+.skf input{width:100%;height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--hair);background:rgba(0,0,0,.28);color:var(--text);font:500 16px var(--font-body,inherit);min-width:0}
+.skf input[type=date]{padding:0 10px;font-size:15px}
+.skf input::placeholder{color:var(--faint)}
+.skf input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.skf .r3{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.skgo{height:50px;border-radius:999px;border:0;background:var(--teal);color:#03150e;font-size:15px;font-weight:700;letter-spacing:.02em;margin-top:2px}
+.skgo:active{transform:scale(.98)}
+.tdl li.sk{align-items:flex-start;padding:12px 8px 12px 14px}
+.skd{flex:none;width:44px;text-align:center;padding-top:1px}
+.skd b{display:block;font:700 22px/1 var(--font-display)}
+.skd span{display:block;margin-top:3px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.skb{flex:1;min-width:0}
+.skp{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.skm{margin-top:2px;font:600 13px var(--font-display);letter-spacing:.02em;color:var(--teal)}
+.skn{margin-top:3px;font-size:13px;color:var(--faint);overflow-wrap:anywhere}
 .tdl .tx{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--faint);display:grid;place-items:center;padding:0}
 .tdclr{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);font:600 13px var(--font-display);padding:8px 12px}
 .tdadd.nadd{align-items:flex-end}
@@ -740,6 +761,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       <button class="dr-item" type="button" data-sec="habits" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.7 2.7 5-5.4"/></svg>Habits</button>
       <button class="dr-item" type="button" data-sec="health"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 8.6c0 5.2-8.4 10.6-8.4 10.6S3.6 13.8 3.6 8.6A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8.4 1.9z"/><path d="M7 12.4h2.600l1.400-2.600 2.200 4.800 1.400-2.200H17"/></svg>Sport / Health</button>
       <button class="dr-item" type="button" data-sec="kraft"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5v5M5.5 7v10M18.5 7v10M21.5 9.5v5M5.5 12h13"/></svg>Krafttraining</button>
+      <button class="dr-item" type="button" data-sec="ski"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19.500l6.500-11 4 6.500 2.500-4 5 8.500z"/><path d="M7.600 12.500l1.900 1.300 1.600-1.300"/></svg>Ski</button>
       <button class="dr-item" type="button" data-sec="notes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.500H6z"/><path d="M14.500 3.500V7.500H18.500M9 12h6.500M9 15.500h6.500"/></svg>Notizen</button>
       <button class="dr-item" type="button" data-sec="todos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/></svg>To-Dos</button>
       <button class="dr-item" type="button" data-sec="better"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg>1 % Better</button>
@@ -869,11 +891,11 @@ body{overscroll-behavior:none;touch-action:manipulation}
       {id:kid(),name:'Ganzkörper',ex:krGKSplit()}
     ]};
   }
-  function seed(){return {habits:[],log:{},times:{},todos:[],imported:[],better:{goals:[],days:{}},notes:[],kraft:krDefault()};}   /* Start ohne Beispieldaten */
+  function seed(){return {habits:[],log:{},times:{},todos:[],imported:[],better:{goals:[],days:{}},notes:[],ski:[],kraft:krDefault()};}   /* Start ohne Beispieldaten */
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
-      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];if(!s.kraft||!Array.isArray(s.kraft.days))s.kraft=krDefault();if(!Array.isArray(s.kraft.sessions))s.kraft.sessions=[];if(!Array.isArray(s.kraft.compact)){s.kraft.compact=krCompact();s.kraft.mode='split';s.kraft.min=40;}krMigrate(s.kraft);return s;}}
+      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];if(!Array.isArray(s.ski))s.ski=[];if(!s.kraft||!Array.isArray(s.kraft.days))s.kraft=krDefault();if(!Array.isArray(s.kraft.sessions))s.kraft.sessions=[];if(!Array.isArray(s.kraft.compact)){s.kraft.compact=krCompact();s.kraft.mode='split';s.kraft.min=40;}krMigrate(s.kraft);return s;}}
     }catch(e){}
     return seed();
   }
@@ -1238,6 +1260,31 @@ body{overscroll-behavior:none;touch-action:manipulation}
     return h;
   }
 
+  var skD={place:'',date:'',hm:'',km:'',note:''};
+  function skNum(v){var n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:0;}
+  function skFmt(n,dec){return n.toLocaleString('de-DE',{maximumFractionDigits:dec||0});}
+  function skiView(){
+    var L=state.ski.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1);});
+    var hm=0,km=0,best=0,places={};
+    L.forEach(function(x){hm+=x.hm||0;km+=x.km||0;if((x.hm||0)>best)best=x.hm;if(x.place)places[x.place.trim().toLowerCase()]=1;});
+    var h='';
+    h+='<div class="card sks"><div><b>'+L.length+'</b><span>Skitage</span></div><div><b>'+skFmt(hm)+'</b><span>Höhenmeter</span></div><div><b>'+skFmt(km,1)+'</b><span>Kilometer</span></div><div><b>'+skFmt(best)+'</b><span>Bester Tag</span></div></div>';
+    h+='<form class="card skf" id="skForm" autocomplete="off"><div><label class="label" for="skPlace">Wo?</label><input id="skPlace" type="text" maxlength="60" placeholder="z. B. Zermatt" value="'+esc(skD.place)+'"></div>'
+      +'<div class="r3"><div><label class="label" for="skDate">Datum</label><input id="skDate" type="date" value="'+esc(skD.date||todayKey)+'"></div>'
+      +'<div><label class="label" for="skHm">Höhenmeter</label><input id="skHm" type="text" inputmode="numeric" placeholder="m" value="'+esc(skD.hm)+'"></div>'
+      +'<div><label class="label" for="skKm">Kilometer</label><input id="skKm" type="text" inputmode="decimal" placeholder="km" value="'+esc(skD.km)+'"></div></div>'
+      +'<div><label class="label" for="skNote">Notiz</label><input id="skNote" type="text" maxlength="120" placeholder="Wetter, Schnee, Pisten …" value="'+esc(skD.note)+'"></div>'
+      +'<button type="submit" class="skgo">Skitag speichern</button></form>';
+    if(!L.length)return h+'<div class="card soon"><p>Noch kein Skitag. Trag oben deinen ersten ein.</p></div>';
+    h+='<div class="sec"><span class="label">Skitage</span><span class="r">'+L.length+'</span></div><ul class="card tdl skl">'+L.map(function(x){
+      var d=parse(x.date),meta=[];
+      if(x.hm)meta.push(skFmt(x.hm)+' m ↓');
+      if(x.km)meta.push(skFmt(x.km,1)+' km');
+      return '<li class="sk"><div class="skd"><b>'+d.getDate()+'</b><span>'+esc(fmt(d,{month:'short'}))+'</span></div><div class="skb"><div class="skp">'+esc(x.place||'Skitag')+'</div>'+(meta.length?'<div class="skm">'+meta.join(' · ')+'</div>':'')+(x.note?'<div class="skn">'+esc(x.note)+'</div>':'')+'</div><button class="tx" type="button" data-skdel="'+esc(x.id)+'" aria-label="Löschen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
+    }).join('')+'</ul>';
+    return h;
+  }
+
   var nDraft='';
   function nGrow(el){if(!el)return;el.style.height='auto';el.style.height=el.scrollHeight+2+'px';}
   function notesView(){
@@ -1324,6 +1371,14 @@ body{overscroll-behavior:none;touch-action:manipulation}
       $('#title').textContent='Krafttraining';
       $('#eyebrow').textContent=kw?kw+(kw===1?' Einheit':' Einheiten')+' diese Woche':'Trainingsplan';
       view.innerHTML=krView();
+      view.classList.remove('slide-l','slide-r');slide=null;
+      $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
+      return;
+    }
+    if(section==='ski'){
+      $('#title').textContent='Ski';
+      $('#eyebrow').textContent=state.ski.length?state.ski.length+(state.ski.length===1?' Skitag':' Skitage'):'Noch kein Skitag';
+      view.innerHTML=skiView();
       view.classList.remove('slide-l','slide-r');slide=null;
       $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
       return;
@@ -2296,7 +2351,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas],[data-kpb],[data-ktgo],[data-ktreset],[data-ktimer],[data-kmv],[data-klk],[data-kauto]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas],[data-kpb],[data-ktgo],[data-ktreset],[data-ktimer],[data-kmv],[data-klk],[data-kauto],[data-skdel]');
     if(!t)return;
     if(t.hasAttribute('data-kpb')){KPB=!KPB;render();return;}
     if(t.hasAttribute('data-ktreset')){ktReset();krPaint();return;}
@@ -2389,6 +2444,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     else if(t.hasAttribute('data-bdone')){var b0=state.better.days[todayKey];if(b0){b0.done=true;state.better.goals=state.better.goals.filter(function(x){return x.id!==b0.id;});save();render();}}
     else if(t.hasAttribute('data-bundo')){var b1=state.better.days[todayKey];if(b1){b1.done=false;if(b1.id&&state.better.goals.length<3&&!state.better.goals.some(function(x){return x.id===b1.id;}))state.better.goals.unshift({id:b1.id,text:b1.text});save();render();}}
     else if(t.dataset.bdel){var bid=t.dataset.bdel;state.better.goals=state.better.goals.filter(function(x){return x.id!==bid;});var b2=state.better.days[todayKey];if(b2&&!b2.done&&b2.id===bid)delete state.better.days[todayKey];save();render();}
+    else if(t.dataset.skdel){state.ski=state.ski.filter(function(x){return x.id!==t.dataset.skdel;});save();render();}
     else if(t.dataset.ndel){state.notes=state.notes.filter(function(x){return x.id!==t.dataset.ndel;});save();render();}
     else if(t.id==='editBtn'){editing=!editing;render();}
     else if(t.id==='brandBtn'){openDrawer();}
@@ -2424,6 +2480,18 @@ body{overscroll-behavior:none;touch-action:manipulation}
     state.todos.unshift({id:'t'+Date.now().toString(36)+Math.floor(Math.random()*99),text:v,done:false,created:todayKey});
     tdDraft='';save();render();
     var i=$('#tdIn');if(i)i.focus({preventScroll:true});
+  });
+  document.addEventListener('input',function(e){
+    var el=e.target,m={skPlace:'place',skDate:'date',skHm:'hm',skKm:'km',skNote:'note'};
+    if(el&&el.id&&m[el.id])skD[m[el.id]]=el.value;
+  });
+  document.addEventListener('submit',function(e){
+    if(!e.target||e.target.id!=='skForm')return;
+    e.preventDefault();
+    var date=$('#skDate').value||todayKey;
+    state.ski.push({id:'s'+Date.now().toString(36)+Math.floor(Math.random()*99),date:date,place:$('#skPlace').value.trim().slice(0,60),hm:Math.round(skNum($('#skHm').value)),km:Math.round(skNum($('#skKm').value)*10)/10,note:$('#skNote').value.trim().slice(0,120)});
+    skD={place:'',date:'',hm:'',km:'',note:''};
+    save();render();
   });
   document.addEventListener('submit',function(e){
     if(!e.target||e.target.id!=='nForm')return;
