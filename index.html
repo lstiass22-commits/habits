@@ -146,6 +146,13 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .nl .nt{font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .nl .nd{display:block;margin-top:4px;font-size:11.5px;color:var(--faint);letter-spacing:.02em}
 .nl .tx{margin-top:2px}
+.nl .nb[data-nedit]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nl li.ne .nb{padding:4px 0}
+.nl textarea{width:100%;box-sizing:border-box;resize:none;overflow:hidden;font:inherit;font-size:16px;line-height:1.45;padding:10px 12px;border-radius:12px;border:1px solid var(--hair);background:rgba(255,255,255,.06);color:inherit;outline:none}
+.nl textarea:focus{border-color:var(--green)}
+.nl .nbtn{display:flex;gap:8px;margin-top:8px}
+.nl .nbtn button{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--hair);background:rgba(255,255,255,.07);color:inherit;font:600 14px inherit;font-family:inherit}
+.nl .nbtn .nsave{background:var(--green);border-color:var(--green);color:#03150e}
 .bt-hero{padding:22px 20px;margin:20px 0 16px;display:grid;gap:14px}
 .bt-hero.done{border-color:rgba(22,236,6,.35)}
 .bt-row{display:flex;align-items:center;gap:14px}
@@ -1292,13 +1299,14 @@ body{overscroll-behavior:none;touch-action:manipulation}
     return h;
   }
 
-  var nDraft='';
+  var nDraft='',nEdit=null,nEditText='';
   function nGrow(el){if(!el)return;el.style.height='auto';el.style.height=el.scrollHeight+2+'px';}
   function notesView(){
     var h='<form class="tdadd nadd" id="nForm" autocomplete="off"><textarea id="nIn" rows="1" maxlength="4000" placeholder="Neue Notiz" aria-label="Neue Notiz">'+esc(nDraft)+'</textarea><button type="submit" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form>';
     if(!state.notes.length)return h+'<div class="card soon"><p>Noch keine Notizen. Schreib oben deine erste hinein.</p></div>';
     h+='<div class="sec"><span class="label">Notizen</span><span class="r">'+state.notes.length+'</span></div><ul class="card tdl nl">'+state.notes.map(function(n){
-      return '<li><div class="nb"><div class="nt">'+esc(n.text)+'</div><span class="nd">'+esc(n.created?fmt(parse(n.created),{day:'numeric',month:'short'}):'')+'</span></div><button class="tx" type="button" data-ndel="'+n.id+'" aria-label="Löschen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
+      if(n.id===nEdit)return '<li class="ne"><div class="nb"><textarea id="nEditIn" rows="1" maxlength="4000" aria-label="Notiz bearbeiten">'+esc(nEditText)+'</textarea><div class="nbtn"><button type="button" class="nsave" data-nsave="'+n.id+'">Speichern</button><button type="button" class="ncancel" data-ncancel>Abbrechen</button></div></div><button class="tx" type="button" data-ndel="'+n.id+'" aria-label="Löschen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
+      return '<li><div class="nb" data-nedit="'+n.id+'" role="button" tabindex="0" aria-label="Notiz bearbeiten"><div class="nt">'+esc(n.text)+'</div><span class="nd">'+esc(n.created?fmt(parse(n.created),{day:'numeric',month:'short'}):'')+(n.edited?' · bearbeitet':'')+'</span></div><button class="tx" type="button" data-ndel="'+n.id+'" aria-label="Löschen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>';
     }).join('')+'</ul>';
     return h;
   }
@@ -1395,6 +1403,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       $('#eyebrow').textContent=state.notes.length?state.notes.length+(state.notes.length===1?' Notiz':' Notizen'):'Noch leer';
       view.innerHTML=notesView();
       nGrow($('#nIn'));
+      if(nEdit){var ei=$('#nEditIn');if(ei){nGrow(ei);if(!ei._f){ei._f=1;ei.focus({preventScroll:true});ei.setSelectionRange(ei.value.length,ei.value.length);}}}
       view.classList.remove('slide-l','slide-r');slide=null;
       $('#editBtn').hidden=true;$('#todayBtn').hidden=true;
       return;
@@ -2358,7 +2367,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 
   /* ---------- Eingaben ---------- */
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas],[data-kpb],[data-ktgo],[data-ktreset],[data-ktimer],[data-kmv],[data-klk],[data-kauto],[data-skdel],[data-laax]');
+    var t=e.target.closest('[data-tab],[data-day],[data-toggle],[data-del],[data-close],[data-dclose],[data-step],[data-reset],[data-hero],[data-today],[data-cal],#dbg,#dhandle,#editBtn,#addBtn,#hWhen,#hOpt,#hDays button,[data-mode],[data-ev],#brandBtn,[data-drclose],#drbg,[data-sec],[data-td],[data-tddel],[data-tdclr],[data-bpick],[data-bdone],[data-bunpick],[data-bundo],[data-bdel],[data-ndel],[data-nedit],[data-nsave],[data-ncancel],[data-hv],[data-hvclose],[data-hvm],[data-hvnav],[data-kd],[data-krclose],[data-kmode],[data-kset],[data-kfin],[data-kaddex],[data-kdelex],[data-kaddday],[data-kdelday],[data-ksdel],[data-kview],[data-kmin],[data-kss],[data-khopen],[data-khclose],[data-ksaveas],[data-kpb],[data-ktgo],[data-ktreset],[data-ktimer],[data-kmv],[data-klk],[data-kauto],[data-skdel],[data-laax]');
     if(!t)return;
     if(t.hasAttribute('data-kpb')){KPB=!KPB;render();return;}
     if(t.hasAttribute('data-ktreset')){ktReset();krPaint();return;}
@@ -2453,7 +2462,10 @@ body{overscroll-behavior:none;touch-action:manipulation}
     else if(t.dataset.bdel){var bid=t.dataset.bdel;state.better.goals=state.better.goals.filter(function(x){return x.id!==bid;});var b2=state.better.days[todayKey];if(b2&&!b2.done&&b2.id===bid)delete state.better.days[todayKey];save();render();}
     else if(t.hasAttribute('data-laax')){if(window.Laax)Laax.open();}
     else if(t.dataset.skdel){state.ski=state.ski.filter(function(x){return x.id!==t.dataset.skdel;});save();render();}
-    else if(t.dataset.ndel){state.notes=state.notes.filter(function(x){return x.id!==t.dataset.ndel;});save();render();}
+    else if(t.dataset.ndel){if(nEdit===t.dataset.ndel)nEdit=null;state.notes=state.notes.filter(function(x){return x.id!==t.dataset.ndel;});save();render();}
+    else if(t.dataset.nedit){var nn=state.notes.filter(function(x){return x.id===t.dataset.nedit;})[0];if(nn){nEdit=nn.id;nEditText=nn.text;render();}}
+    else if(t.dataset.nsave){var nv=nEditText.replace(/\s+$/,'');if(nv.trim()){state.notes.forEach(function(x){if(x.id===t.dataset.nsave&&x.text!==nv){x.text=nv;x.edited=todayKey;}});save();}nEdit=null;render();}
+    else if(t.hasAttribute('data-ncancel')){nEdit=null;render();}
     else if(t.id==='editBtn'){editing=!editing;render();}
     else if(t.id==='brandBtn'){openDrawer();}
     else if(t.dataset.sec){
@@ -2476,7 +2488,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       paintWhen();
     }
   });
-  document.addEventListener('input',function(e){if(e.target&&e.target.id==='tdIn')tdDraft=e.target.value;if(e.target&&e.target.id==='bIn')bDraft=e.target.value;if(e.target&&e.target.id==='nIn'){nDraft=e.target.value;nGrow(e.target);}});
+  document.addEventListener('input',function(e){if(e.target&&e.target.id==='tdIn')tdDraft=e.target.value;if(e.target&&e.target.id==='bIn')bDraft=e.target.value;if(e.target&&e.target.id==='nIn'){nDraft=e.target.value;nGrow(e.target);}if(e.target&&e.target.id==='nEditIn'){nEditText=e.target.value;nGrow(e.target);}});
   document.addEventListener('click',function(e){var hx=e.target.closest&&e.target.closest('[data-hx]');if(hx)Health.act(hx);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)pullInbox();});
   pullInbox();
