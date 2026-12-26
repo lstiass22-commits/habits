@@ -92,7 +92,10 @@ const ZONES = [
   { id: 'loops', name: 'Loops' }, { id: 'voc', name: 'Stimme' }, { id: 'chord', name: 'Akkorde' },
   { id: 'bass', name: 'Bass' }, { id: 'drums', name: 'Drums' }, { id: 'mel', name: 'Melodie' },
 ];
-const zoneOf = i => { const r = i >> 3, c = i & 7; return r < 4 ? ZONES[r].id : c < 4 ? 'drums' : 'mel'; };
+const FREE = 64, SIZES = [4, 8, 16, 32, 64];
+const onBoard = (song, i) => (song.size ?? 64) === 64 ? i < FREE : i >= FREE && i < FREE + song.size;
+const emptyPad = () => ({ s: '', p: 0, v: 1 });
+const zoneOf = i => { if (i >= FREE) return 'free'; const r = i >> 3, c = i & 7; return r < 4 ? ZONES[r].id : c < 4 ? 'drums' : 'mel'; };
 function kitPads(kit) {
   const pent = SCALES[kit.scale].pent;
   return Array.from({ length: 64 }, (_, i) => {
@@ -103,8 +106,22 @@ function kitPads(kit) {
     if (z === 'bass') return `n:${kit.bassI}:${kit.bass[c]}`;
     if (z === 'drums') return `d:${kit.drums[(7 - r) * 4 + c]}`;
     const k = (7 - r) * 4 + c - 4; return `n:${kit.melI}:${pent[k % 5] + 12 * (k / 5 | 0)}`;
-  }).map(s => ({ s, p: 0, v: 1 }));
+  }).map(s => ({ s, p: 0, v: 1 })).concat(Array.from({ length: 32 }, emptyPad));
 }
+/* Lied-Fitzel: Ausschnitte aus den Loops. Kennung f:Set:Spuren:Anfang:Länge (in Sechzehnteln) */
+const FCOL = { Beats: '#ff8a2b', Bass: '#6fa8ff', Akkorde: '#b79bff', Melodie: '#5fd3bd', Stimme: '#ff86a6', Mischung: '#ffd23c', Eigene: '#ff8a2b' };
+const FITZEL = KITS.flatMap(k => {
+  const x = k.id === 'tunnel' ? 2 : 1, two = k.loops[7].len > 32;
+  return [
+    ['Beats', 'Beat komplett', '0123', 0, 32, 'loop'], ['Beats', 'Beat ohne Kick', '123', 0, 32, 'loop'], ['Beats', 'Nur Kick', '0', 0, 32, 'loop'],
+    ['Bass', 'Basslauf', '4', 0, 64 * x], ['Bass', 'Bass kurz', '4', 0, 16 * x],
+    ['Akkorde', 'Akkorde lang', '5', 0, 64 * x], ['Akkorde', 'Akkorde Anfang', '5', 0, 32 * x], ['Akkorde', 'Akkorde Ende', '5', 32 * x, 32 * x],
+    ['Melodie', 'Melodie', '6', 0, k.loops[6].len], ['Melodie', 'Melodie kurz', '6', 0, 16],
+    ['Stimme', 'Stimme', '7', 0, 32 * x], ...(two ? [['Stimme', 'Stimme Antwort', '7', 32 * x, 32 * x]] : []), ['Stimme', 'Stimme kurz', '7', 0, 16 * x],
+    ['Mischung', 'Akkorde und Stimme', '57', 0, 64 * x], ['Mischung', 'Ruhiger Teil', '4567', 0, 64 * x], ['Mischung', 'Ganzer Drop', '01234567', 0, 64 * x],
+  ].map(([g, n, r, a, l, m = 'one']) => ({ g, n, m, kit: k, id: `f:${k.id}:${r}:${a}:${l}` }));
+});
+const FBY = new Map(FITZEL.map(f => [f.id, f]));
 const PART_NAMES = ['Intro', 'Aufbau', 'Drop', 'Ende'];
 function newSong(kit, demo) {
   const long = kit.id === 'tunnel' ? 8 : 4;
@@ -119,7 +136,7 @@ function newSong(kit, demo) {
     parts[3].ev = [e(CR, 0, 4)];
   }
   return {
-    v: 1, id: '', name: demo ? kit.name : 'Neuer Song', kit: kit.id, bpm: kit.bpm, key: kit.key, swing: kit.swing,
+    v: 1, size: 64, names: true, id: '', name: demo ? kit.name : 'Neuer Song', kit: kit.id, bpm: kit.bpm, key: kit.key, swing: kit.swing,
     fx: { filter: .5, drums: .8, musik: .8, ...kit.fx }, pads: kitPads(kit), parts, arr: demo ? [0, 1, 2, 2, 1, 2, 3] : [0],
   };
 }

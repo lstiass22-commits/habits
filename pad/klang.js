@@ -127,7 +127,7 @@ const Klang = (() => {
     return { l: mk(-1), r: mk(1) };
   }
   const VOW = { a: [[800, 1], [1150, .63], [2800, .16], [3500, .05]], e: [[430, 1], [1650, .3], [2700, .12], [3300, .05]], i: [[340, 1], [1900, .22], [2750, .12], [3700, .04]], o: [[450, 1], [800, .42], [2830, .1], [3500, .04]], u: [[325, 1], [700, .28], [2530, .05], [3500, .02]] };
-  function voice(f, path, len, { h = 0, a = .02, hold = .16, rel = .16, glide = 0, takes = 2, vib = .006 } = {}) {
+  function voice(f, path, len, { h = 0, a = .008, hold = .16, rel = .16, glide = 0, takes = 2, vib = .006 } = {}) {
     const e = t => Math.min(1, t / a) * (t < hold ? 1 : Math.exp(-(t - hold) / rel));
     const at = t => { const x = Math.min(.9999, t / Math.min(len, hold + rel)) * (path.length - 1), i = x | 0; return [path[i], path[Math.min(i + 1, path.length - 1)], x - i]; };
     return wide(takes, 7, (det, k) => {
@@ -150,8 +150,8 @@ const Klang = (() => {
     orgel: f => loopify(env(wide(2, 4, (d, k) => { const g = f * 2 ** (d / 1200); return fill(3, t => [[.5, .5], [1, 1], [1.5, .35], [2, .6], [3, .3], [4, .22]].reduce((a, [m, v]) => a + v * Math.sin(TAU * g * m * t + k), 0) + .5 * Math.exp(-t / .02) * Math.sin(TAU * g * 6 * t)); }), t => Math.min(1, t / .004)), f / 2, .8, 2.7, .3),
     pluck: f => both(wide(3, 11, d => saw(1, f, d)), b => { const o = lp(b, t => 260 + Math.min(9000, f * 14) * Math.exp(-t / .07), 1.4); for (let i = 0; i < o.length; i++) o[i] *= Math.exp(-i / SR / .2) * Math.min(1, i / 60); return fade(o, .05); }),
     glocke: f => { const mk = s => fill(2.8, t => { const w = TAU * f * (1 + s * .0008) * t; return Math.min(1, t / .002) * (Math.sin(w + 2.1 * Math.exp(-t / .3) * Math.sin(w * 3.501)) * Math.exp(-t / .75) + .35 * Math.sin(w * 2.002) * Math.exp(-t / .4)); }); return both({ l: mk(-1), r: mk(1) }, b => fade(b, .3)); },
-    flaeche: f => loopify(both(wide(6, 13, d => saw(6, f, d)), b => { const o = lp(b, t => 520 + f * 1.4 + 380 * Math.sin(TAU * t / 4.7), .8); for (let i = 0; i < o.length; i++) o[i] *= Math.min(1, i / SR / .3); return o; }), f, 1.8, 5.6, .9),
-    streicher: f => loopify(both(wide(5, 16, (d, k) => saw(5, f, d, t => 1 + .0035 * Math.min(1, t) * Math.sin(TAU * (4.8 + k * .3) * t + k))), b => { const o = hp(lp(b, 3600, .7), 180); for (let i = 0; i < o.length; i++) o[i] *= Math.min(1, i / SR / .14); return o; }), f, 1.5, 4.7, .7),
+    flaeche: f => loopify(both(wide(6, 13, d => saw(6, f, d)), b => { const o = lp(b, t => 520 + f * 1.4 + 380 * Math.sin(TAU * t / 4.7), .8); for (let i = 0; i < o.length; i++) o[i] *= Math.min(1, i / SR / .05); return o; }), f, 1.8, 5.6, .9),
+    streicher: f => loopify(both(wide(5, 16, (d, k) => saw(5, f, d, t => 1 + .0035 * Math.min(1, t) * Math.sin(TAU * (4.8 + k * .3) * t + k))), b => { const o = hp(lp(b, 3600, .7), 180); for (let i = 0; i < o.length; i++) o[i] *= Math.min(1, i / SR / .035); return o; }), f, 1.5, 4.7, .7),
     stab: f => both(wide(5, 19, d => add(saw(.7, f, d), mul(saw(.7, f * 2, -d), .4))), b => { const o = lp(b, t => 500 + 6500 * Math.exp(-t / .11), 1.6); for (let i = 0; i < o.length; i++) o[i] *= Math.exp(-i / SR / .19) * Math.min(1, i / 60); return fade(drive(mul(o, .5), 1.4), .05); }),
     hoover: f => loopify(both(wide(6, 26, (d, k) => saw(4, f * (k % 3 === 0 ? .5 : 1), d, t => 2 ** ((-5 * Math.exp(-t / .05) + .12 * Math.sin(TAU * 5.5 * t + k)) / 12))), b => { const o = drive(mul(hp(lp(b, 4800, .8), 130), .45), 2); for (let i = 0; i < o.length; i++) o[i] *= Math.min(1, i / 200); return o; }), f / 2, 1, 3.7, .6),
     lead: f => loopify(both(wide(3, 8, d => add(saw(3, f, d, t => 1 + .005 * Math.min(1, t / .4) * Math.sin(TAU * 5.4 * t)), mul(square(3, f * 2 ** (d / 1200), .35), .4))), b => { const o = lp(b, t => 1400 + 3200 * Math.exp(-t / .25), 1.1); for (let i = 0; i < o.length; i++) o[i] *= Math.min(1, i / 200); return o; }), f, 1, 2.8, .5),
@@ -160,12 +160,12 @@ const Klang = (() => {
     orgelbass: f => mono(fade(drive(fill(.7, t => Math.min(1, t / .002) * (Math.sin(TAU * f * t) * Math.exp(-t / .3) + .55 * Math.sin(TAU * 2 * f * t) * Math.exp(-t / .16) + .4 * Math.sin(TAU * 3 * f * t) * Math.exp(-t / .09) + .22 * Math.sin(TAU * 5 * f * t) * Math.exp(-t / .04))), 1.7), .08)),
     acid: f => mono(fade(drive(fill(.55, (t => { const s = lp(saw(.55, f), u => 140 + 2600 * Math.exp(-u / .075), 7); return (u, i) => s[i] * Math.exp(-u / .22) * Math.min(1, u / .002); })()), 1.6), .04)),
     v_ah: f => voice(f, ['a', 'a'], .7),
-    v_oh: f => voice(f, ['o', 'o'], .7, { a: .03 }),
-    v_uh: f => voice(f, ['u', 'u'], .8, { a: .04, hold: .22 }),
-    v_hey: f => voice(f, ['e', 'e', 'i'], .7, { h: .7, glide: 3, a: .03 }),
+    v_oh: f => voice(f, ['o', 'o'], .7, { a: .01 }),
+    v_uh: f => voice(f, ['u', 'u'], .8, { a: .012, hold: .22 }),
+    v_hey: f => voice(f, ['e', 'e', 'i'], .7, { h: .7, glide: 3, a: .012 }),
     v_yeah: f => voice(f, ['i', 'a', 'a'], .9, { glide: 4, hold: .28, rel: .18 }),
     v_wow: f => voice(f, ['u', 'a', 'u'], .9, { hold: .3, glide: 2 }),
-    chor: f => loopify(voice(f, ['a', 'a'], 4, { a: .25, hold: 9, takes: 4, vib: .008 }), f, 1.2, 3.8, .7),
+    chor: f => loopify(voice(f, ['a', 'a'], 4, { a: .05, hold: 9, takes: 4, vib: .008 }), f, 1.2, 3.8, .7),
   };
   return {
     SR, drums: Object.keys(D),

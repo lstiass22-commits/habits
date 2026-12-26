@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pad-Studio</title>
-<meta name="claude:search" content="Ein spielbares Musik-Pad mit 64 leuchtenden Tasten im Stil eines Ableton Push oder Launchpad. Man drückt Pads für Drums, Bass, Akkorde, Melodie und Stimme, schaltet Loops dazu, nimmt Muster auf, baut daraus Songs, lädt eigene Sounds und speichert alles. Dunkles Gerät mit hellen Pads und orangem Display. Auch: Beatmaker, Groovebox, Drumcomputer, Sampler, Live-Looping.">
+<meta name="claude:search" content="Ein spielbares Musik-Pad mit 4 bis 64 leuchtenden Tasten im Stil eines Ableton Push oder Launchpad. Man drückt Pads für Drums, Bass, Akkorde, Melodie und Stimme, schaltet Loops dazu, nimmt Muster auf, legt Lied-Fitzel oder Stücke aus eigenen Liedern auf leere Pads, baut daraus Songs, lädt eigene Sounds und speichert alles. Dunkles Gerät mit hellen Pads und orangem Display. Auch: Beatmaker, Groovebox, Drumcomputer, Sampler, Live-Looping.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2b2c30">
@@ -40,6 +40,12 @@
     <div class="body" id="shB"></div>
   </aside>
 </main>
+<div class="power" id="power" role="dialog" aria-modal="true" aria-labelledby="pwT">
+  <div><h2 id="pwT">Wie viele Pads?</h2>
+  <p id="pwMsg">Tippe auf eine Größe. Dann geht der Ton an und du hörst drei Klaviertöne.</p>
+  <div class="sizes" id="pwSizes"></div>
+  <p class="hint">Hörst du nichts? Mach das Gerät lauter und schalte den Stummmodus aus.</p></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="file" accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav" hidden>
 <script src="klang.js"></script>

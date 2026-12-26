@@ -36,14 +36,22 @@ const Buffers = {
   // welche Klänge braucht ein Song? -> Liste zum Vorberechnen
   needs(song) {
     const out = new Map(), n = (i, m) => { const r = Math.round(m / 4) * 4; out.set(i + r, () => this.note(i, r)); }, d = id => out.set('d' + id, () => this.drum(id));
-    const snd = (s, p = 0) => { const [t, a, b, c] = s.split(':'); if (t === 'd' && DRUM[a]) d(a); if (t === 'n') n(a, midiBase(a, song.key) + +b + p); if (t === 'c') chordNotes(a, song.key, +b, c).forEach(m => n(a, m + p)); if (t === 'l') loopSteps(s).sounds.forEach(x => snd(x)); };
+    const snd = (s, p = 0, key = song.key) => { const [t, a, b, c] = s.split(':'); if (t === 'd' && DRUM[a]) d(a); if (t === 'n') n(a, midiBase(a, key) + +b + p); if (t === 'c') chordNotes(a, key, +b, c).forEach(m => n(a, m + p)); if (t === 'l' || t === 'f') loopSteps(s).sounds.forEach(x => snd(x, 0, loopKey(song, a))); };
     song.pads.forEach(p => snd(p.s, p.p)); d('rim');
     return [...out].filter(([k]) => !this.map.has(k)).map(x => x[1]);
   },
 };
+const isLoop = p => p.s[0] === 'l' || (p.s[0] === 'f' && p.m === 'loop') || (p.s[0] === 's' && p.m === 'loop');
+// Dur-Loops in Moll-Songs (und umgekehrt) in die parallele Tonart legen, damit alles zusammenpasst
+function loopKey(song, kitId) { const sc = id => KITS.find(k => k.id === id)?.scale, a = sc(song.kit), b = sc(kitId); return a === b ? song.key : mod(song.key + (a === 'moll' ? 3 : -3), 12); }
 const LoopCache = {};
 function loopSteps(id) { // Loop -> Liste je Sechzehntel
   if (LoopCache[id]) return LoopCache[id];
+  if (id[0] === 'f') { // Ausschnitt aus mehreren Spuren
+    const [, kid, roles, from, len] = id.split(':'), Ls = [...roles].map(r => loopSteps(`l:${kid}:${r}`)), sounds = new Set();
+    const steps = Array.from({ length: +len }, (_, i) => Ls.flatMap(L => L.steps[(i + +from) % L.len])); steps.flat().forEach(x => sounds.add(x.s));
+    return LoopCache[id] = { len: +len, steps, sounds };
+  }
   const [, kid, r] = id.split(':'), kit = KITS.find(k => k.id === kid), def = kit.loops[+r], steps = Array.from({ length: def.len }, () => []), sounds = new Set();
   const put = (s, x) => { steps[s].push(x); sounds.add(x.s); };
   for (const [d, pat] of Object.entries(def.d || {})) for (let s = 0; s < def.len; s++) { const v = { x: 1, o: .62, '-': .32 }[pat[s % pat.length]]; if (v) put(s, { s: 'd:' + d, v, l: 1 }); }
@@ -93,7 +101,8 @@ class Engine {
     const { ctx } = this, src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; src.playbackRate.value = rate;
     if (loop) { src.loop = true; [src.loopStart, src.loopEnd] = loop; }
     g.gain.value = v; src.connect(g).connect(dest); src.start(t, off);
-    const h = { t, stop: (at, r = rel) => { at = Math.max(at, t + .01); g.gain.cancelScheduledValues(at); g.gain.setTargetAtTime(0, at, r); src.stop(at + r * 7); } };
+    const h = { t, stop: (at, r = rel) => { at = Math.max(at, t + .01); g.gain.cancelScheduledValues(at); g.gain.setTargetAtTime(0, at, r); src.stop(at + r * 7); }, kill: () => src.stop(0) };
+    this.log?.push(h);
     if (len) { h.stop(t + len / rate - .015, .005); } else if (rel && dur != null) h.stop(t + Math.max(dur, .07));
     src.onended = () => g.disconnect();
     if (group) (this.groups[group] ||= []).push(h);
@@ -101,7 +110,7 @@ class Engine {
   }
   /* Klang abspielen. dur in Sekunden, null = solange gedrückt. Gibt { stop(t) } zurück. */
   play(pad, t, vel = 1, dur = null, own = '') { // own: Loops und Finger schneiden sich nicht gegenseitig ab
-    const { key, bpm, fx } = this.song, [k, a, b, c] = pad.s.split(':'), v = vel * pad.v, hs = [];
+    const { bpm, fx } = this.song, key = pad.k ?? this.song.key, [k, a, b, c] = pad.s.split(':'), v = vel * pad.v, hs = [];
     if (k === 'd' && DRUM[a]) {
       const [, lvl, hall] = DRUM[a], o = Buffers.drum(a), isFx = FX_IDS.includes(a);
       if (a.startsWith('hat')) this.choke('hat', t);
@@ -118,12 +127,20 @@ class Engine {
     } else if (k === 's') { // eigener Sound, optional Stück c -> s:id:nr:anzahl
       const smp = Buffers.samples.get(a); if (!smp) return { stop() {} };
       const n = +c || 1, i = +b || 0, d = smp.duration / n; this.choke('s' + a, t);
-      this.voice({ b: pad.r ? (smp.rev ||= revBuf(smp)) : smp, off: pad.r ? smp.duration - (i + 1) * d : i * d, len: d, rate: 2 ** (pad.p / 12) }, this.strip('eigen', this.duck, .8, .25, .25), t, v, null, 0, 's' + a);
+      hs.push(this.voice({ b: pad.r ? (smp.rev ||= revBuf(smp)) : smp, off: pad.r ? smp.duration - (i + 1) * d : i * d, len: d, rate: 2 ** (pad.p / 12) }, this.strip('eigen', this.duck, .8, .25, .25), t, v, null, .012, 's' + a));
+      return { len: d / 2 ** (pad.p / 12), stop: at => hs.forEach(h => h.stop(at)) };
+    } else if (k === 'f' || k === 'l') { // ganzer Lied-Fitzel auf einmal
+      const L = loopSteps(pad.s), sd = 15 / bpm, own = 'p' + (this.nr = (this.nr || 0) % 48 + 1) + ':', log = this.log = [];
+      for (let i = 0; i < L.len; i++) if (L.steps[i].length) this.loopStep(pad, i, t + warp(i, this.song.swing) * sd, sd, own);
+      this.log = null; return { len: L.len * sd, stop: at => log.forEach(h => h.t > at ? h.kill() : h.stop(at, .02)) };
     }
     return { stop: at => hs.forEach(h => h.stop(at)) };
   }
-  loopStep(pad, step, t, sd) { const L = loopSteps(pad.s); for (const x of L.steps[step % L.len]) this.play({ s: x.s, p: 0, v: pad.v }, t, x.v, x.l * sd, pad.s); }
-  silence(t) { for (const k in this.groups) this.choke(k, t); }
+  loopStep(pad, step, t, sd, own = pad.s) { const L = loopSteps(pad.s), k = loopKey(this.song, pad.s.split(':')[1]); for (const x of L.steps[step % L.len]) this.play({ s: x.s, p: pad.p && x.s[0] !== 'd' ? pad.p : 0, v: pad.v, k }, t, x.v, x.l * sd, own); }
+  stopOwn(own, t) { for (const g in this.groups) if (g.startsWith(own)) { for (const h of this.groups[g]) h.t > t ? h.kill() : h.stop(t, .015); this.groups[g] = []; } }
+  silence(t) { this.stopOwn('', t); }
+  // einen Schritt eines laufenden Loop-Pads spielen; rel zählt ab dem Start des Loops
+  liveStep(p, rel, t, sd) { if (p.s[0] !== 's') return this.loopStep(p, rel, t, sd); const smp = Buffers.samples.get(p.s.split(':')[1]); if (!smp) return; const n = Math.max(1, Math.round(smp.duration / (+p.s.split(':')[3] || 1) / 2 ** (p.p / 12) / sd)); if (mod(rel, n) === 0) this.play(p, t); }
 }
 function revBuf(b) { const r = new AudioBuffer({ length: b.length, numberOfChannels: 1, sampleRate: b.sampleRate }); r.copyToChannel(b.getChannelData(0).slice().reverse(), 0); return r; }
 
@@ -142,8 +159,8 @@ async function renderSong(song) {
     const part = song.parts[pi]; if (pi !== prev) ls = s0; prev = pi;
     for (let s = 0; s < part.bars * 16; s++) {
       const t = .02 + warp(s0 + s, song.swing) * sd;
-      for (const l of part.loops) if (song.pads[l].s[0] === 'l') eng.loopStep(song.pads[l], s0 + s - ls, t, sd);
-      for (const e of part.ev) if (Math.floor(e.s) === s) eng.play(song.pads[e.p], .02 + warp(s0 + e.s, song.swing) * sd, e.v, e.l * sd);
+      for (const l of part.loops) if (onBoard(song, l) && isLoop(song.pads[l])) eng.liveStep(song.pads[l], s0 + s - ls, t, sd);
+      for (const e of part.ev) if (onBoard(song, e.p) && Math.floor(e.s) === s) eng.play(song.pads[e.p], .02 + warp(s0 + e.s, song.swing) * sd, e.v, e.l * sd);
     }
     s0 += part.bars * 16;
   }
