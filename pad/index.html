@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pad-Studio</title>
-<meta name="claude:search" content="Ein spielbares Musik-Pad mit 4 bis 64 leuchtenden Tasten im Stil eines Ableton Push oder Launchpad. Man drückt Pads für Drums, Bass, Akkorde, Melodie und Stimme, schaltet Loops dazu, nimmt Muster auf, legt Lied-Fitzel oder Stücke aus eigenen Liedern auf leere Pads, baut daraus Songs, lädt eigene Sounds und speichert alles. Dunkles Gerät mit hellen Pads und orangem Display. Auch: Beatmaker, Groovebox, Drumcomputer, Sampler, Live-Looping.">
+<meta name="claude:search" content="Ein spielbares Musik-Pad mit 4 bis 64 leuchtenden Tasten im Stil eines Ableton Push oder Launchpad. Man drückt Pads für Drums, Bass, Akkorde, Melodie und Stimme, schaltet Loops dazu, nimmt Muster auf, legt Lied-Fitzel oder Stücke aus eigenen Liedern auf leere Pads, baut daraus Songs, lädt eigene Sounds und legt beliebig viele Launchpads an, die sich von selbst speichern. Dunkles Gerät mit hellen Pads und orangem Display. Auch: Beatmaker, Groovebox, Drumcomputer, Sampler, Live-Looping.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2b2c30">
@@ -15,7 +15,7 @@
   <section class="knobs" id="knobs" aria-label="Regler"></section>
 
   <section class="display" aria-label="Display">
-    <div class="d-name"><h1 id="dName">Pad-Studio</h1><p id="dInfo">Klänge werden vorbereitet</p></div>
+    <div><h1><button class="d-name" id="dOpen" aria-label="Launchpad wechseln"><span id="dName">Pad-Studio</span><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="m6 9 6 6 6-6"/></svg></button></h1><p id="dInfo">Klänge werden vorbereitet</p></div>
     <canvas id="cv" aria-hidden="true"></canvas>
     <div class="d-pos"><b id="dPos">1.1</b><span id="dHit" aria-live="off">Bereit</span></div>
   </section>
@@ -43,6 +43,7 @@
 <div class="power" id="power" role="dialog" aria-modal="true" aria-labelledby="pwT">
   <div><h2 id="pwT">Wie viele Pads?</h2>
   <p id="pwMsg">Tippe auf eine Größe. Dann geht der Ton an und du hörst drei Klaviertöne.</p>
+  <div id="pwMine"></div>
   <div class="sizes" id="pwSizes"></div>
   <p class="hint">Hörst du nichts? Mach das Gerät lauter und schalte den Stummmodus aus.</p></div>
 </div>
