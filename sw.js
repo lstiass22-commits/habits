@@ -1,6 +1,6 @@
 /* Offline-Cache: erst Netz (immer aktuell), ohne Netz der Cache */
 var V = 'habits-v3';
-var SHELL = ['./', 'index.html', 'health.js', 'health.css', 'figs.js', 'laax.js', 'laax-pisten.png', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+var SHELL = ['./', 'index.html', 'health.js', 'health.css', 'figs.js', 'laax.js', 'status-sync.js', 'laax-pisten.png', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });
@@ -15,6 +15,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.indexOf('https://api.github.com/') === 0) return; /* nie zwischenspeichern */
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' }).then(function (r) {
       if (r && r.ok) { var cp = r.clone(); caches.open(V).then(function (c) { c.put(e.request, cp); }); }

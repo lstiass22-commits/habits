@@ -104,6 +104,18 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .dr-hint{display:none;margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--faint)}
 .drawer.medit .dr-hint{display:block}
 .dr-ck,.dr-grip{display:none;flex:none}
+.dr-sync{display:none;margin-top:18px;padding-top:16px;border-top:1px solid var(--hair);font-size:13px;line-height:1.45;color:var(--muted)}
+.drawer.medit .dr-sync{display:block}
+.drawer.medit .drawer-panel{overflow-y:auto}
+.dr-sync h3{margin:0 0 6px;font:600 15.5px var(--font-body);color:var(--text)}
+.dr-sync p{margin:0 0 10px}
+.dr-sync a{color:var(--teal)}
+.dr-sync input{width:100%;box-sizing:border-box;height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--hair);background:rgba(0,0,0,.28);color:var(--text);font:400 16px var(--font-body);outline:none}
+.dr-sync input:focus{border-color:var(--teal)}
+.dr-sync button{height:42px;margin-top:10px;padding:0 18px;border-radius:999px;border:1px solid var(--hair);background:rgba(255,255,255,.07);color:var(--text);font:600 14px var(--font-body)}
+.dr-sync button.go{background:var(--teal);border-color:var(--teal);color:#03150e}
+.dr-sync button:disabled{opacity:.5}
+.dr-sync .er{color:#ff7a8a}
 .dr-item.mhide{display:none}
 .drawer.medit .dr-item{display:flex;background:none;color:var(--text);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .drawer.medit .dr-item::before{display:none}
@@ -839,6 +851,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       <button class="dr-item" type="button" data-sec="todos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/></svg>To-Dos</button>
       <button class="dr-item" type="button" data-sec="better"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5.5-5.5 3.5 3.5L20 7.5"/><path d="M14.5 7.5H20V13"/></svg>1 % Better</button>
     </nav>
+    <section class="dr-sync" id="drSync" aria-label="Stand für Claude"></section>
   </aside>
 </div>
 
@@ -876,6 +889,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
 <script src="health.js"></script>
 <script src="figs.js"></script>
 <script src="laax.js"></script>
+<script src="status-sync.js"></script>
 <script>
 (function(){
   var DAYS=['Mo','Di','Mi','Do','Fr','Sa','So'];
@@ -988,7 +1002,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     }catch(e){}
     return seed();
   }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(window.StatusSync)StatusSync.check();}
 
   var state=load();save();
   if(window.Laax)Laax.init({load:function(){return state.laax;},save:function(o){state.laax=o;save();}});   /* Migrationen und Startplan sofort festschreiben */
@@ -1315,7 +1329,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
       +'<section class="card panel"><div class="panel-head"><span class="label">Kalender</span><span class="r">Tag antippen für Details</span></div><div class="cal">'+cells+'</div></section>'
       +'<div class="sec"><span class="label">Pro Habit</span><span class="r">Antippen für Monat und Jahr</span></div>'
       +'<ul class="card group">'+(hl||'<li class="empty">Noch keine Habits.</li>')+'</ul>'
-      +'<div class="foot"><p>Alles bleibt nur in diesem Browser gespeichert.</p></div>';
+      +'<div class="foot"><p>'+(window.StatusSync&&StatusSync.info()?'Der heutige Habit-Stand wird für Claude veröffentlicht. Alles andere bleibt in diesem Browser.':'Alles bleibt nur in diesem Browser gespeichert.')+'</p></div>';
   }
 
   /* ---------- To-Dos ---------- */
@@ -3025,6 +3039,28 @@ body{overscroll-behavior:none;touch-action:manipulation}
   document.addEventListener('touchend',pullEnd);
   document.addEventListener('touchcancel',pullEnd);
 
+  /* Habit-Stand von heute für Claude (status-sync.js) */
+  function syncData(){
+    var k=key(new Date());
+    return {date:k,habits:habitsOn(k).map(function(h){return {id:h.id,title:h.name,done:isDone(h,k),count:count(k,h),target:h.target,optional:!!h.optional};})};
+  }
+  function syncView(msg){
+    var b=$('#drSync'),i=StatusSync.info();
+    if(i){
+      var d=new Date(i.at);
+      b.innerHTML='<h3>Stand für Claude</h3><p>Verbunden. Zuletzt gesendet: '+d.getDate()+'.'+(d.getMonth()+1)+'., '+pad(d.getHours())+':'+pad(d.getMinutes())+' Uhr.</p>'+(i.err?'<p class="er">'+esc(i.err)+'</p>':'')+'<button type="button" id="syOff">Trennen</button>';
+      $('#syOff').addEventListener('click',function(){StatusSync.disconnect().then(function(ok){if(!ok)syncView('Getrennt, aber die Datei auf GitHub konnte nicht geleert werden.');});});
+      return;
+    }
+    b.innerHTML='<h3>Stand für Claude</h3><p>Sendet deine heutigen Habits mit erledigt oder offen an GitHub, damit Claude sie abends lesen kann. <b>Das Repo ist öffentlich</b>, die Namen deiner Habits kann dann jeder sehen.</p>'
+      +'<p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Schlüssel bei GitHub erstellen</a>: nur Repo „habits“, Recht „Contents: Read and write“.</p>'
+      +'<form id="syForm" autocomplete="off"><input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub-Schlüssel"><button class="go" type="submit">Verbinden</button></form>'+(msg?'<p class="er" style="margin-top:10px">'+esc(msg)+'</p>':'');
+    $('#syForm').addEventListener('submit',function(e){
+      e.preventDefault();var bt=this.querySelector('button');bt.disabled=true;bt.textContent='Prüfe …';
+      StatusSync.connect($('#syTok').value).catch(function(x){syncView(x.message);});
+    });
+  }
+  if(window.StatusSync){StatusSync.init(syncData,function(){syncView();});syncView();}
   render();
 })();
 </script>
