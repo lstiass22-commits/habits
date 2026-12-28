@@ -94,6 +94,24 @@ h1{font:700 clamp(26px,7.6vw,38px)/1 var(--font-display);text-transform:uppercas
 .dr-item:hover{background:rgba(255,255,255,.05)}
 .dr-item:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .dr-item[aria-current="page"]{background:rgba(255,255,255,.08);color:var(--text)}
+.dr-gear{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-6px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.dr-gear .ok{display:none;font:600 16px var(--font-body);color:var(--teal)}
+.drawer.medit .dr-gear{width:auto;padding:0 8px}
+.drawer.medit .dr-gear svg{display:none}
+.dr-head .xclose{position:static;margin:0;align-self:center}
+.drawer.medit .dr-head .xclose{display:none}
+.drawer.medit .dr-gear .ok{display:block}
+.dr-hint{display:none;margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--faint)}
+.drawer.medit .dr-hint{display:block}
+.dr-ck,.dr-grip{display:none;flex:none}
+.dr-item.mhide{display:none}
+.drawer.medit .dr-item{display:flex;background:none;color:var(--text);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.drawer.medit .dr-item::before{display:none}
+.drawer.medit .dr-item.mhide{color:var(--faint)}
+.drawer.medit .dr-ck{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;border:2px solid var(--faint);color:transparent}
+.drawer.medit .dr-item:not(.mhide) .dr-ck{background:var(--teal);border-color:var(--teal);color:#03150e}
+.drawer.medit .dr-grip{display:grid;place-items:center;width:48px;height:50px;margin:0 -14px 0 auto;color:var(--faint);touch-action:none;cursor:grab}
+.drawer.medit .dr-item.mdrag{z-index:2;background:#2b383f;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:none}
 .dr-item[aria-current="page"]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#4a575f}
 .tdadd{display:flex;gap:10px;margin:20px 0 18px}
 .tdadd input{flex:1;min-width:0;height:52px;padding:0 16px;border-radius:16px;border:1px solid var(--hair);background:rgba(0,0,0,.28);color:var(--text);font:500 16px var(--font-body,inherit)}
@@ -808,8 +826,10 @@ body{overscroll-behavior:none;touch-action:manipulation}
     <div class="dr-head">
       <span class="brand" aria-hidden="true"><svg viewBox="87 102 820 820"><use href="#tmark" width="1024" height="1024"/></svg></span>
       <h2 id="drTitle">Menü</h2>
+      <button class="dr-gear" type="button" id="drGear" aria-label="Menü bearbeiten" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 7.1 19.7l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.8H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.3 7.1l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.17 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="ok">Fertig</span></button>
       <button class="xclose" type="button" data-drclose aria-label="Menü schließen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <p class="dr-hint">Ankreuzen, was im Menü stehen soll. Am Griff rechts ziehst du die Reihenfolge.</p>
     <nav class="dr-nav" aria-label="Bereiche">
       <button class="dr-item" type="button" data-sec="habits" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.4l2.7 2.7 5-5.4"/></svg>Habits</button>
       <button class="dr-item" type="button" data-sec="health"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 8.6c0 5.2-8.4 10.6-8.4 10.6S3.6 13.8 3.6 8.6A4.5 4.5 0 0 1 12 6.7a4.5 4.5 0 0 1 8.4 1.9z"/><path d="M7 12.4h2.600l1.400-2.600 2.200 4.800 1.400-2.200H17"/></svg>Sport / Health</button>
@@ -964,7 +984,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
-      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];if(!Array.isArray(s.ski))s.ski=[];if(!s.kraft||!Array.isArray(s.kraft.days))s.kraft=krDefault();if(!Array.isArray(s.kraft.sessions))s.kraft.sessions=[];if(!Array.isArray(s.kraft.compact)){s.kraft.compact=krCompact();s.kraft.mode='split';s.kraft.min=40;}krMigrate(s.kraft);return s;}}
+      if(raw){var s=JSON.parse(raw);if(s&&Array.isArray(s.habits)&&s.log){if(s.menu&&(!Array.isArray(s.menu.order)||!Array.isArray(s.menu.hide)))delete s.menu;s.times=s.times||{};if(!Array.isArray(s.todos))s.todos=[];if(!Array.isArray(s.imported))s.imported=[];if(!s.better||!Array.isArray(s.better.goals)||!s.better.days)s.better={goals:[],days:{}};if(!Array.isArray(s.notes))s.notes=[];if(!Array.isArray(s.ski))s.ski=[];if(!s.kraft||!Array.isArray(s.kraft.days))s.kraft=krDefault();if(!Array.isArray(s.kraft.sessions))s.kraft.sessions=[];if(!Array.isArray(s.kraft.compact)){s.kraft.compact=krCompact();s.kraft.mode='split';s.kraft.min=40;}krMigrate(s.kraft);return s;}}
     }catch(e){}
     return seed();
   }
@@ -2184,7 +2204,62 @@ body{overscroll-behavior:none;touch-action:manipulation}
     d.classList.remove('open');
     clearTimeout(DR.t);DR.t=setTimeout(function(){d.hidden=true;},reduceMotion()?0:400);
     var b=$('#brandBtn');if(b)b.focus({preventScroll:true});
+    if(ME.on)menuEdit(false);
   }
+  /* Menü anpassen: welche Bereiche sichtbar sind und in welcher Reihenfolge */
+  var ME={on:false,g:null};
+  function meItems(){return Array.prototype.slice.call(document.querySelectorAll('.dr-nav .dr-item'));}
+  function meApply(){
+    var nav=$('.dr-nav'),m=state.menu||{order:[],hide:[]};
+    m.order.forEach(function(id){var b=nav.querySelector('[data-sec="'+id+'"]');if(b)nav.appendChild(b);});
+    meItems().forEach(function(b){if(m.order.length&&m.order.indexOf(b.dataset.sec)<0)nav.appendChild(b);});
+    meItems().forEach(function(b){b.classList.toggle('mhide',m.hide.indexOf(b.dataset.sec)>=0);});
+  }
+  function meSave(){
+    var it=meItems();
+    state.menu={order:it.map(function(b){return b.dataset.sec;}),hide:it.filter(function(b){return b.classList.contains('mhide');}).map(function(b){return b.dataset.sec;})};
+    save();
+  }
+  function meFirst(){var b=meItems().filter(function(x){return !x.classList.contains('mhide');})[0];return b?b.dataset.sec:'habits';}
+  function meAria(){meItems().forEach(function(b){if(ME.on)b.setAttribute('aria-pressed',String(!b.classList.contains('mhide')));else b.removeAttribute('aria-pressed');});}
+  function menuEdit(on){
+    ME.on=on;$('#drawer').classList.toggle('medit',on);
+    $('#drTitle').textContent=on?'Anpassen':'Menü';
+    var g=$('#drGear');g.setAttribute('aria-pressed',String(on));g.setAttribute('aria-label',on?'Fertig':'Menü bearbeiten');meAria();
+    /* offener Bereich wurde ausgeblendet: auf den ersten sichtbaren wechseln */
+    if(!on&&(state.menu&&state.menu.hide.indexOf(section)>=0)){section=meFirst();editing=false;heroPrev=null;render();window.scrollTo(0,0);}
+  }
+  function meToggle(b){
+    var vis=meItems().filter(function(x){return !x.classList.contains('mhide');});
+    if(vis.length===1&&vis[0]===b)return;   /* einer bleibt immer */
+    b.classList.toggle('mhide');meSave();meAria();
+  }
+  (function(){
+    meItems().forEach(function(b){
+      b.insertAdjacentHTML('afterbegin','<span class="dr-ck" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg></span>');
+      b.insertAdjacentHTML('beforeend','<span class="dr-grip" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span>');
+    });
+    meApply();
+    var h=(state.menu&&state.menu.hide)||[];if(h.indexOf(section)>=0)section=meFirst();
+    $('#drGear').addEventListener('click',function(){menuEdit(!ME.on);});
+    var nav=$('.dr-nav');
+    nav.addEventListener('pointerdown',function(e){
+      var gr=e.target.closest('.dr-grip');if(!ME.on||!gr||ME.g)return;
+      e.preventDefault();var b=gr.closest('.dr-item');
+      ME.g={b:b,id:e.pointerId,y:e.clientY};b.classList.add('mdrag');
+      try{gr.setPointerCapture(e.pointerId);}catch(x){}
+    });
+    document.addEventListener('pointermove',function(e){
+      var g=ME.g;if(!g||e.pointerId!==g.id)return;
+      var dy=e.clientY-g.y,n=g.b.nextElementSibling,p=g.b.previousElementSibling,st=n?n.offsetTop-g.b.offsetTop:p?g.b.offsetTop-p.offsetTop:52;
+      /* Nachbarn wandern, das gezogene Element bleibt im DOM stehen */
+      while(dy>st/2&&(n=g.b.nextElementSibling)){nav.insertBefore(n,g.b);g.y+=st;dy-=st;}
+      while(dy<-st/2&&(p=g.b.previousElementSibling)){nav.insertBefore(p,g.b.nextSibling);g.y-=st;dy+=st;}
+      g.b.style.transform='translateY('+dy+'px)';
+    });
+    function up(e){var g=ME.g;if(!g||e.pointerId!==g.id)return;ME.g=null;g.b.style.transform='';g.b.classList.remove('mdrag');meSave();}
+    document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  })();
   (function(){
     var pn=$('#drpanel'),bg=$('#drbg');
     pn.addEventListener('pointerdown',function(e){
@@ -2541,6 +2616,7 @@ body{overscroll-behavior:none;touch-action:manipulation}
     else if(t.dataset.nedit){openNp(t.dataset.nedit);}
     else if(t.id==='editBtn'){editing=!editing;render();}
     else if(t.id==='brandBtn'){openDrawer();}
+    else if(t.dataset.sec&&ME.on){if(!e.target.closest('.dr-grip'))meToggle(t);}
     else if(t.dataset.sec){
       if(section!==t.dataset.sec){section=t.dataset.sec;editing=false;heroPrev=null;render();window.scrollTo(0,0);}
       closeDrawer();
