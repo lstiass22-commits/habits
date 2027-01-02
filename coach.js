@@ -352,6 +352,15 @@
     return a.slice(0,3).map(dd);
   }
 
-  root.Coach={tips:tips,plan:plan,guess:guess,cat:function(n){return catOf(n).id;},dur:dur,clock:clock,hm:hm,WD:WD,
+  /* für den Chat: offene Aufgaben nach „passt jetzt“ sortiert, und beste Zeit für eine einzelne */
+  function rank(list,set,d){
+    var c=ctx(set,d);
+    return prep(list).filter(function(t){return t.rem>0;}).map(function(t){var x=score(t,c);return {id:t.id,t:t,name:t.name,est:t.est,f:x.f,s:x.s,cat:t.cat.id,part:t.part,spread:t.spread,why:whyText(t,c),press:pressText(t)};}).sort(function(a,b){return b.s-a.s;});
+  }
+  function when(x,set,d){
+    var t=prep([x])[0],c=ctx(set,d),f=fit(t,c.now,c);
+    return {est:t.est,cat:t.cat.id,nowOk:f>=0.7&&!inBusy(c,c.now,c.now+t.est)&&c.now+t.est<=c.sleep,today:bestToday(t,c),next:bestNext(t,set,d),med:t.med};
+  }
+  root.Coach={tips:tips,plan:plan,rank:rank,when:when,guess:guess,cat:function(n){return catOf(n).id;},dur:dur,clock:clock,hm:hm,WD:WD,
     defaults:function(){return {wake:'07:00',sleep:'22:30',busy:{on:true,label:'Schule',from:'08:00',to:'15:00',days:[0,1,2,3,4]},off:{},skip:{}};}};
 })(typeof window!=='undefined'?window:globalThis);
