@@ -95,6 +95,7 @@
     }
     return {now:now,wd:wd,we:wd>4,mon:x.getMonth(),wake:wake,sleep:sleep,busy:bz,key:k,label:b.label||'Schule'};
   }
+  function lead(t){return t.cat.out||/^(kraft|schwimm|sauna)$/.test(t.cat.id)?60:25;}   /* Luft vor der Schule: Weg, nach Sport auch Duschen */
   function inBusy(c,a,b){return !!(c.busy&&a<c.busy[1]&&b>c.busy[0]);}
 
   function near(ws,t){
@@ -149,7 +150,7 @@
   function bestToday(t,c,from){
     var best=null;
     for(var m=Math.ceil((from||c.now)/15)*15;m+t.est<=c.sleep||(t.cat.id==='bett'&&m<=c.sleep);m+=15){
-      if(inBusy(c,m,m+t.est))continue;
+      if(inBusy(c,m,m+t.est+lead(t)))continue;
       var f=fit(t,m,c),v=f-(m-c.now)/1440*0.35;
       if(!best||v>best.v+0.001)best={t:m,f:f,v:v};
     }
@@ -175,6 +176,7 @@
         if(t.left===1&&t.rem>1)return 'Heute ist der letzte Tag der Woche, es fehlen noch '+t.rem+'. Eins davon ist besser als keins.';
         if(t.rem>t.left)return 'Bis Sonntag fehlen noch '+t.rem+', das wird knapp. Mach heute zwei.';
         if(t.rem===t.left)return t.left===1?'Heute ist der letzte Tag der Woche, es fehlt noch eins.':'Bis Sonntag fehlen noch '+t.rem+', also jeden Tag eins.';
+        if(t.rem===t.target)return 'Diese Woche stehen '+t.rem+' an.';
         return 'Bis Sonntag '+(t.rem===1?'fehlt noch eins':'fehlen noch '+t.rem+' von '+t.target)+'.';
       }
       return t.left===1?'Heute ist der letzte Tag dieser Woche dafür.':'Die Woche hat noch '+t.left+' Tage.';
@@ -219,7 +221,7 @@
     R.forEach(function(r){
       if(main||r.f<0.5)return;
       if(busy&&r.t.est>10)return;
-      if(c.busy&&!busy&&c.now<c.busy[0]&&c.now+r.t.est>c.busy[0]-10)return;   /* vor der Schule reicht die Zeit nicht */
+      if(c.busy&&!busy&&c.now<c.busy[0]&&c.now+r.t.est>c.busy[0]-lead(r.t))return;   /* vor der Schule reicht die Zeit nicht */
       if(c.now+r.t.est>c.sleep&&r.t.cat.id!=='bett')return;
       main=r;
     });
@@ -274,14 +276,14 @@
     var start=tomorrow?c.wake+30:Math.max(Math.ceil((c.now+5)/5)*5,c.wake),end=c.sleep-20;
     var out={rows:[],all:[],rest:[],start:start,end:end,sleep:c.sleep,wd:c.wd,used:0,free:0,ctx:c};
     var occ=[];
-    if(c.busy&&c.busy[1]>start){occ.push([c.busy[0],c.busy[1],15]);out.rows.push({busy:1,from:Math.max(c.busy[0],tomorrow?c.busy[0]:start),to:c.busy[1],label:c.label});}
+    if(c.busy&&c.busy[1]>start){occ.push([c.busy[0],c.busy[1],15,1]);out.rows.push({busy:1,from:Math.max(c.busy[0],tomorrow?c.busy[0]:start),to:c.busy[1],label:c.label});}
     out.free=Math.max(0,end-start-(c.busy?Math.max(0,c.busy[1]-Math.max(start,c.busy[0])):0));
     var budget=out.free*0.65,main=[],bonus=[];
     T.forEach(function(t){
-      if(t.cat.id==='bett'){var b=t.ck&&(t.ck.how==='vor'||t.ck.how==='bis')?t.ck.t-15:c.sleep-10;if(b>=start)out.rows.push({t:t,from:b,to:b,fix:1});else out.all.push({t:t,txt:'gleich noch möglich'});return;}
+      if(t.cat.id==='bett'){var b=t.ck&&(t.ck.how==='vor'||t.ck.how==='bis')?Math.min(t.ck.t-15,c.sleep):c.sleep-10;if(b>=start)out.rows.push({t:t,from:b,to:b,fix:1});else out.all.push({t:t,txt:'gleich noch möglich'});return;}
       if(t.cat.id==='frueh'){if(start<t.cat.hard[1]*60&&start<=c.wake+90){var fb=Math.max(start-25,c.wake);out.rows.push({t:t,from:fb,to:fb+t.est,fix:1});}else out.rest.push({t:t,txt:'Stell dir heute Abend den Wecker'});return;}
       if(t.cat.id==='verzicht'){out.all.push({t:t,txt:'gilt den ganzen Tag, abends abhaken'});return;}
-      if(t.spread){var g=Math.max(1,(Math.min(end,1260)-start)/60/t.rem);out.all.push({t:t,txt:'noch '+t.rem+'-mal, etwa '+(g<1.25?'jede Stunde':'alle '+Math.round(g)+' Std.')});return;}
+      if(t.spread){var g=Math.max(1,(Math.min(end,1260)-start)/60/t.rem);out.all.push({t:t,txt:start>=end?'heute nicht mehr aufholen':'noch '+t.rem+'-mal, etwa '+(g<1.25?'jede Stunde':'alle '+Math.round(g)+' Std.')});return;}
       var p=press(t);
       if(t.kind==='habit'||t.per==='d'&&t.kind==='goal')t.pr=t.optional?0.6:3+Math.min(0.3,(t.streak||0)/50);
       else if(t.kind==='todo')t.pr=1.6;
@@ -293,7 +295,7 @@
     function place(t){
       var best=null,gap=t.est<=10?5:10;
       for(var m=start;m+t.est<=end;m+=5){
-        var ok=occ.every(function(o){return m+t.est+Math.max(gap,o[2])<=o[0]||m>=o[1]+Math.max(gap,o[2]);});
+        var ok=occ.every(function(o){return m+t.est+Math.max(gap,o[3]?lead(t):o[2])<=o[0]||m>=o[1]+Math.max(gap,o[2]);});
         if(!ok)continue;
         var f=fit(t,m,c);if(f<0.15)continue;
         var v=f*100-(m-start)/60*1.5+(m%30===0?4:m%15===0?2:0);
@@ -334,7 +336,7 @@
       else if(pc<=35)a.push('Verplant sind '+dur(o.used)+' von '+dur(o.free)+' freier Zeit. Das ist gut machbar, es bleibt Luft für Ungeplantes.');
       else a.push('Verplant sind '+dur(o.used)+' von '+dur(o.free)+' freier Zeit. Halte die Pausen dazwischen ein, sonst kippt der Plan.');
     }
-    if(L&&L.t.est>=30)a.push(B(L.t)+' dauert am längsten. Fang pünktlich um '+clock(L.from)+' an'+(/lernen|projekt|lesen/.test(L.t.cat.id)?' und leg das Handy solange in einen anderen Raum.':', dann ist das Größte geschafft.'));
+    if(L&&L.t.est>=30&&R.length>1)a.push(B(L.t)+' dauert am längsten. Fang pünktlich um '+clock(L.from)+' an'+(/lernen|projekt|lesen/.test(L.t.cat.id)?' und leg das Handy solange in einen anderen Raum.':', dann ist das Größte geschafft.'));
     T.forEach(function(t){
       if(t.per!=='w'||t.kind!=='goal'||t.rem<2||t.left<2||a.length>3)return;
       if(t.rem>t.left){a.push(B(t)+': noch '+t.rem+'-mal in '+t.left+' Tagen. Nimm dir an einem Tag zwei vor oder senk das Ziel.');return;}
